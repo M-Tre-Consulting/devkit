@@ -98,9 +98,11 @@ pub fn calculate_permissions(input: &ChmodInput) -> Result<ChmodOutput, ChmodErr
         }
         ChmodInput::Octal(raw) => {
             let parsed_matrix = parse_octal(raw)?;
-            let octal_val = compue_octal(&parsed_matrix);
-            let octal = format!("0{:03o}", octal_val);
-            let symbolic = format!("-{}", compute_string(&parsed_matrix));
+            // The matrix has no room for setuid, setgid and sticky, the first of four digits.
+            let special = u32::from_str_radix(raw.trim(), 8).map_or(0, |v| (v >> 9) & 0o7);
+            let octal_val = (special << 9) | compue_octal(&parsed_matrix);
+            let octal = format!("{:04o}", octal_val);
+            let symbolic = format!("-{}", mark_special(&compute_string(&parsed_matrix), special));
             let command = format!("chmod {:03o} <file>", octal_val);
 
             Ok(ChmodOutput {
@@ -125,6 +127,18 @@ fn compute_string(input: &ChmodInput) -> String {
     let other = compute_string_group(other);
 
     format!("{}{}{}", user, group, other)
+}
+
+/// Shows setuid, setgid and sticky the way `ls` does: in place of the execute letter, in
+/// upper case where execute is off.
+fn mark_special(symbolic: &str, special: u32) -> String {
+    let mut chars: Vec<char> = symbolic.chars().collect();
+    for (bit, position, letter) in [(0o4, 2, 's'), (0o2, 5, 's'), (0o1, 8, 't')] {
+        if special & bit != 0 {
+            chars[position] = if chars[position] == 'x' { letter } else { letter.to_ascii_uppercase() };
+        }
+    }
+    chars.into_iter().collect()
 }
 
 /// Computes the string from each bit group.
@@ -264,6 +278,17 @@ fn parse_string(permissions: &str) -> PermissionBits {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_setuid_setgid_and_sticky() {
+        let of = |octal: &str| calculate_permissions(&ChmodInput::Octal(octal.into())).unwrap();
+        assert_eq!((of("1777").octal, of("1777").symbolic), ("1777".into(), "-rwxrwxrwt".into()));
+        assert_eq!(of("4755").command, "chmod 4755 <file>");
+        assert_eq!(of("4755").symbolic, "-rwsr-xr-x");
+        assert_eq!(of("7644").symbolic, "-rwSr-Sr-T");
+        assert_eq!((of("755").octal, of("755").command), ("0755".into(), "chmod 755 <file>".into()));
+    }
+
 
     #[test]
     fn test_calculate_755() {

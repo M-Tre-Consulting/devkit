@@ -105,6 +105,45 @@ pub fn calculate(_input: &HashInput) -> Result<HashOutput, HashError> {
     })
 }
 
+/// Digests of everything `reader` holds, read a piece at a time so large files need little memory.
+pub fn calculate_reader(mut reader: impl std::io::Read, algorithm: HashAlgorithm) -> Result<HashOutput, HashError> {
+    fn feed(reader: &mut impl std::io::Read, mut update: impl FnMut(&[u8])) -> Result<(), HashError> {
+        let mut buffer = vec![0u8; 256 * 1024];
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => return Ok(()),
+                Ok(n) => update(&buffer[..n]),
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => return Err(HashError::HashingFailed(e.to_string())),
+            }
+        }
+    }
+    fn digest<D: Digest>(reader: &mut impl std::io::Read) -> Result<Vec<u8>, HashError> {
+        let mut hasher = D::new();
+        feed(reader, |piece| hasher.update(piece))?;
+        Ok(hasher.finalize().to_vec())
+    }
+    let bytes = match algorithm {
+        HashAlgorithm::Md5 => {
+            let mut context = md5::Context::new();
+            feed(&mut reader, |piece| context.consume(piece))?;
+            context.finalize().to_vec()
+        }
+        HashAlgorithm::Sha1 => digest::<Sha1>(&mut reader)?,
+        HashAlgorithm::Sha256 => digest::<Sha256>(&mut reader)?,
+        HashAlgorithm::Sha512 => digest::<Sha512>(&mut reader)?,
+        HashAlgorithm::Blake2b => digest::<Blake2b512>(&mut reader)?,
+        HashAlgorithm::Blake3 => {
+            let mut hasher = blake3::Hasher::new();
+            feed(&mut reader, |piece| {
+                hasher.update(piece);
+            })?;
+            hasher.finalize().as_bytes().to_vec()
+        }
+    };
+    Ok(HashOutput { hex_digest: hex::encode(&bytes), base64_digest: STANDARD.encode(&bytes) })
+}
+
 /// Calculates the MD5 hash and returns a lowercase hex string.
 fn calculate_md5(input_text: &String) -> Vec<u8> {
     md5::compute(input_text.as_bytes()).to_vec()
@@ -138,6 +177,17 @@ fn calculate_blake3(input_text: &String) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reading_gives_the_same_digests_as_text() {
+        let text = "DevKit ".repeat(100_000); // Larger than one piece.
+        for i in 0..6 {
+            let algorithm = HashAlgorithm::from_index(i);
+            let whole = calculate(&HashInput { input_text: text.clone(), algorithm }).unwrap();
+            assert_eq!(calculate_reader(text.as_bytes(), algorithm).unwrap(), whole);
+        }
+    }
+
 
     #[test]
     fn test_calculate_sha256() {

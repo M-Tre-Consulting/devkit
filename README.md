@@ -1,6 +1,6 @@
 # DevKit
 
-A pocket workbench for developers and sysadmins: 26 tools in one Android app, written in **Rust** with a **[Slint](https://slint.dev)** interface that follows Google's **Material 3 Expressive** design.
+A pocket workbench for developers and sysadmins: 26 tools in one app, with engines written in **Rust**. On Android the interface is **[Slint](https://slint.dev)** and follows Google's **Material 3 Expressive** design; on iPhone it is native **SwiftUI**.
 
 No accounts, no ads, no analytics. Most tools work entirely on the device; the network tools only contact the host you enter or the DNS server you choose.
 
@@ -133,6 +133,18 @@ Releases are built and uploaded from a developer machine:
 scripts/release.sh v0.4.1
 ```
 
+### iPhone
+
+You need a Mac with Xcode 26 or later, [xcodegen](https://github.com/yonaskolb/XcodeGen), rustup, and `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`. The app runs on iOS 26 and later.
+
+```bash
+cd ios
+./build.sh project    # Rust core, Swift bindings and DevKit.xcodeproj, for the simulator
+./build.sh device     # unsigned release app in build/device
+```
+
+`DevKitUITests` drives the app in the simulator; its network tests need an internet connection.
+
 ## Code structure
 
 A Cargo workspace with one crate per layer. The five tool categories are the same everywhere, so everything about a tool is found by its category and name.
@@ -154,7 +166,9 @@ crates/
 │       ├── api/              Contract between Slint and Rust, one file per category
 │       ├── screens/          Home, lists, settings, about, welcome
 │       └── tools/{network,security,data,text,design}/
-└── platform/             Android services through JNI, with desktop stand-ins
+├── platform/             Android services through JNI, with desktop stand-ins
+└── ffi/                  The engines for Swift, through UniFFI
+ios/                      The iPhone app: SwiftUI over crates/ffi
 src/                      The app: connects the crates
 ├── shell.rs                  Navigation, search, Smart Paste, settings
 ├── handlers/                 One file per category: calls engines, fills in the UI
@@ -168,6 +182,7 @@ src/                      The app: connects the crates
 3. Declare its callback in `crates/ui/ui/api/<category>.slint` and connect it in `src/handlers/<category>.rs`.
 4. Create the screen in `crates/ui/ui/tools/<category>/`, based on `ToolPage`, and list it in `ToolHost` in `crates/ui/ui/app.slint`.
 5. Give it an icon in `crates/ui/ui/theme/icons.slint`.
+6. For iPhone, expose the engine in `crates/ffi/src/`, add the screen in `ios/DevKit/Tools/` and `ToolScreen.swift`, and a symbol in `ToolStyle.swift`.
 
 ## Roadmap
 
