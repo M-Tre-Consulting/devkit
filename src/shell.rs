@@ -8,11 +8,12 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use devkit_core::catalog::{self, Category, ToolDef};
+use devkit_core::i18n::{self, tr, tr_message, trf};
 use devkit_core::navigation::{AppMode, BackNavigationOutcome, NavigationState};
 use devkit_core::smart_detect::{self, Suggestion};
 use devkit_core::{shapes, storage, theme};
 use devkit_platform as platform;
-use devkit_ui::{App, AppWindow, SmartSuggestion, Theme, ToolInfo, ToolSection};
+use devkit_ui::{App, AppWindow, NetworkApi, SmartSuggestion, Theme, ToolInfo, ToolSection};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 
 /// Lists are long-lived models updated in place, so changing one row never rebuilds the others.
@@ -64,9 +65,11 @@ pub fn bind(ui: &AppWindow) {
     });
     app.on_loading_shape(|ms| shapes::loading_indicator(ms).into());
 
+    load_language(ui);
     load_settings(ui);
     app.invoke_dark_changed(Theme::get(ui).get_dark());
     refresh_lists(ui, &shell);
+    sync_shortcuts();
     bind_navigation(&app, &shell);
     bind_search(&app, &shell);
     bind_settings(&app, &shell);
@@ -94,7 +97,7 @@ impl Shell {
 
     fn toast(&self, text: &str) {
         self.with_ui(|ui, app| {
-            app.set_toast(text.into());
+            app.set_toast(tr_message(text).into());
             let weak = ui.as_weak();
             self.toast_timer.start(TimerMode::SingleShot, Duration::from_millis(2600), move || {
                 if let Some(ui) = weak.upgrade() {
@@ -188,8 +191,8 @@ impl Shell {
                 Some(SmartSuggestion {
                     tool_id: s.tool_id,
                     category: tool.category.id(),
-                    title: tool.title.into(),
-                    kind: s.kind.into(),
+                    title: tr(tool.title).into(),
+                    kind: tr(s.kind).into(),
                 })
             })
             .collect();
@@ -233,6 +236,7 @@ fn bind_navigation(app: &App<'_>, shell: &Rc<Shell>) {
         storage::toggle_favorite(id);
         s.with_ui(|ui, app| {
             refresh_lists(ui, &s);
+            sync_shortcuts();
             if let Some(tool) = catalog::find(s.opened.get()) {
                 app.set_tool(tool_info(tool, &storage::load_favorites()));
             }
@@ -246,6 +250,7 @@ fn bind_navigation(app: &App<'_>, shell: &Rc<Shell>) {
     let s = shell.clone();
     app.on_clear_favorites(move || {
         storage::clear_favorites();
+        sync_shortcuts();
         s.with_ui(|ui, _| refresh_lists(ui, &s));
     });
 }
@@ -294,7 +299,7 @@ fn bind_search(app: &App<'_>, shell: &Rc<Shell>) {
                 return;
             }
             let count = clip.chars().count();
-            let source = if count == 1 { "1 character".into() } else { format!("{count} characters") };
+            let source = if count == 1 { tr("1 character").into() } else { trf("{} characters", &[&count]) };
             s.set_suggestions(&app, found, &source);
         })
     });
@@ -327,6 +332,19 @@ fn bind_settings(app: &App<'_>, shell: &Rc<Shell>) {
         storage::save_dynamic_color(on);
         s.with_ui(|ui, _| load_theme(ui));
     });
+    let s = shell.clone();
+    app.on_set_language(move |language| {
+        platform::haptic_tap();
+        storage::save_language(language);
+        s.with_ui(|ui, _| {
+            load_language(ui);
+            refresh_lists(ui, &s);
+            // Results on screen are in the old language.
+            ui.set_loaded_tool(0);
+            ui.global::<NetworkApi>().invoke_refresh_network();
+        });
+        sync_shortcuts();
+    });
     app.on_set_nav_pill(|on| {
         platform::haptic_tap();
         storage::save_nav_pill(on);
@@ -354,8 +372,10 @@ fn bind_settings(app: &App<'_>, shell: &Rc<Shell>) {
         match storage::import_backup(&platform::read_clipboard().unwrap_or_default()) {
             Ok(()) => {
                 s.with_ui(|ui, _| {
+                    load_language(ui);
                     load_settings(ui);
                     refresh_lists(ui, &s);
+                    sync_shortcuts();
                 });
                 s.toast("Settings and favorites restored");
             }
@@ -377,6 +397,36 @@ fn load_settings(ui: &AppWindow) {
         platform::resolve_graphics_api(storage::load_graphics_backend()).label().into()
     } else {
         "desktop default".into()
+    });
+}
+
+/// Apply the language setting to the markup and to text from Rust.
+fn load_language(ui: &AppWindow) {
+    let setting = storage::load_language();
+    ui.global::<App>().set_language(setting);
+    let code = i18n::select(&match setting {
+        0 => platform::system_language(),
+        1 => "en".into(),
+        n => i18n::LANGUAGES[n as usize - 2].0.into(),
+    });
+    if let Err(e) = slint::select_bundled_translation(code) {
+        eprintln!("DevKit: no interface translation for {code}: {e}");
+    }
+}
+
+/// Offer the first favorites as launcher shortcuts. Runs on its own thread because it talks to
+/// a system service.
+fn sync_shortcuts() {
+    // Launchers show about this many.
+    const COUNT: usize = 4;
+    std::thread::spawn(|| {
+        let tools: Vec<(i32, String)> = storage::load_favorites()
+            .into_iter()
+            .filter_map(catalog::find)
+            .take(COUNT)
+            .map(|t| (t.id, tr(t.title).to_string()))
+            .collect();
+        platform::set_shortcuts(&tools);
     });
 }
 
@@ -434,8 +484,8 @@ fn ui_scheme(s: &theme::Scheme) -> devkit_ui::Scheme {
 fn tool_info(tool: &ToolDef, favorites: &[i32]) -> ToolInfo {
     ToolInfo {
         id: tool.id,
-        title: tool.title.into(),
-        description: tool.description.into(),
+        title: tr(tool.title).into(),
+        description: tr(tool.description).into(),
         category: tool.category.id(),
         is_favorite: favorites.contains(&tool.id),
     }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut of tool 13. Icon "contrast": Material Symbols, Apache License 2.0 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background>
+        <color android:color="#FFD6F6" />
+    </background>
+    <foreground>
+        <vector
+            android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:translateX="36" android:translateY="36" android:scaleX="0.0375" android:scaleY="0.0375">
+                <group android:translateY="960">
+                    <path android:fillColor="#380038" android:pathData="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM520-163q119-15 199.5-104.5T800-480q0-123-80.5-212.5T520-797v634Z" />
+                </group>
+            </group>
+        </vector>
+    </foreground>
+</adaptive-icon>

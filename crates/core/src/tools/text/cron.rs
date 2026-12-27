@@ -9,6 +9,7 @@
 //! Sunday. When both day-of-month and day-of-week are restricted, a day matches if
 //! *either* matches (Vixie cron semantics). Upcoming runs are computed in local time.
 
+use crate::i18n::{tr, trf};
 use chrono::{Datelike, Duration, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
 
 /// Input parameters for CRON expression parsing.
@@ -237,52 +238,44 @@ impl Schedule {
 
     fn describe_time(&self) -> String {
         let single = |f: &Field| (f.values.len() == 1).then(|| f.values[0]);
-        let secs = if self.has_seconds && self.seconds.raw != "0" {
-            Some(describe_unit(&self.seconds, "second", 60))
-        } else {
-            None
+        let mut secs = (self.has_seconds && self.seconds.raw != "0").then(|| capitalize(&describe_unit(&self.seconds, Unit::Second)));
+        let minutes = |secs: &mut Option<String>| match secs.take() {
+            // "Every 20 seconds" says it all when every minute matches.
+            Some(s) if self.minutes.any => s,
+            other => {
+                *secs = other;
+                capitalize(&describe_unit(&self.minutes, Unit::Minute))
+            }
         };
         let base = match (single(&self.hours), single(&self.minutes)) {
             (Some(0), Some(0)) if secs.is_none() && self.dom.any && self.dow.any && self.months.any => {
-                return "Every day at midnight".into()
+                return tr("Every day at midnight").into()
             }
-            (Some(h), Some(m)) => format!("At {h:02}:{m:02}"),
-            (None, Some(m)) if self.hours.any => {
-                if m == 0 {
-                    "Every hour, on the hour".into()
-                } else {
-                    format!("At minute {m} past every hour")
-                }
-            }
-            (None, Some(m)) => format!("At minute {m} past {}", describe_unit(&self.hours, "hour", 24)),
-            (Some(h), None) => format!("{} during hour {h:02}", capitalize(&describe_unit(&self.minutes, "minute", 60))),
-            (None, None) => {
-                let mins = capitalize(&describe_unit(&self.minutes, "minute", 60));
-                if self.hours.any {
-                    mins
-                } else {
-                    format!("{mins}, {}", describe_unit(&self.hours, "hour", 24))
-                }
-            }
+            (Some(h), Some(m)) => trf("At {}:{}", &[&format!("{h:02}"), &format!("{m:02}")]),
+            (None, Some(0)) if self.hours.any => tr("Every hour, on the hour").into(),
+            (None, Some(m)) if self.hours.any => trf("At minute {} past every hour", &[&m]),
+            (None, Some(m)) => trf("At minute {} past {}", &[&m, &describe_unit(&self.hours, Unit::Hour)]),
+            (Some(h), None) => trf("{} during hour {}", &[&minutes(&mut secs), &format!("{h:02}")]),
+            (None, None) if self.hours.any => minutes(&mut secs),
+            (None, None) => format!("{}, {}", minutes(&mut secs), describe_unit(&self.hours, Unit::Hour)),
         };
         match secs {
-            Some(s) => format!("{}, {base}", capitalize(&s)).replace(", Every minute", "").replace("Every minute", "every minute"),
+            Some(s) => format!("{s}, {base}"),
             None => base,
         }
     }
 
     fn describe_days(&self) -> String {
         let mut parts = Vec::new();
-        let dow = |v: u32| DAY_NAMES[v as usize % 7].to_string();
         if !self.dom.any {
-            parts.push(format!("on day {} of the month", list_or_range(&self.dom.values, |v| v.to_string())));
+            parts.push(trf("on day {} of the month", &[&list_or_range(&self.dom.values, |v| v.to_string())]));
         }
         if !self.dow.any {
-            let joiner = if self.dom.any { "" } else { "or " };
-            parts.push(format!("{joiner}on {}", list_or_range(&self.dow.values, dow)));
+            let days = list_or_range(&self.dow.values, |v| tr(DAY_NAMES[v as usize % 7]).into());
+            parts.push(trf(if self.dom.any { "on {}" } else { "or on {}" }, &[&days]));
         }
         if !self.months.any {
-            parts.push(format!("in {}", list_or_range(&self.months.values, |v| MONTH_NAMES[v as usize - 1].to_string())));
+            parts.push(trf("in {}", &[&list_or_range(&self.months.values, |v| tr(MONTH_NAMES[v as usize - 1]).into())]));
         }
         parts.join(" ")
     }
@@ -296,48 +289,60 @@ fn capitalize(s: &str) -> String {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Unit {
+    Second,
+    Minute,
+    Hour,
+}
+
 /// "every minute", "every 15 minutes", "minutes 5, 10", "minutes 0 through 30".
-fn describe_unit(f: &Field, unit: &str, span: u32) -> String {
+fn describe_unit(f: &Field, unit: Unit) -> String {
+    let (every, every_n, some, span) = match unit {
+        Unit::Second => ("every second", "every {} seconds", "seconds {}", 60),
+        Unit::Minute => ("every minute", "every {} minutes", "minutes {}", 60),
+        Unit::Hour => ("every hour", "every {} hours", "hours {}", 24),
+    };
     if f.any {
-        return format!("every {unit}");
+        return tr(every).into();
     }
     let v = &f.values;
     if v.len() > 1 {
         let step = v[1] - v[0];
         let even = v.windows(2).all(|w| w[1] - w[0] == step);
         if even && v[0] < step && v[v.len() - 1] + step >= span {
-            return format!("every {step} {unit}s");
+            return trf(every_n, &[&step]);
         }
     }
-    format!("{unit}s {}", list_or_range(v, |x| x.to_string()))
+    trf(some, &[&list_or_range(v, |x| x.to_string())])
 }
 
 fn list_or_range(values: &[u32], name: impl Fn(u32) -> String) -> String {
     let contiguous = values.len() > 2 && values.windows(2).all(|w| w[1] == w[0] + 1);
     if contiguous {
-        return format!("{} through {}", name(values[0]), name(values[values.len() - 1]));
+        return trf("{} through {}", &[&name(values[0]), &name(values[values.len() - 1])]);
     }
     let names: Vec<String> = values.iter().map(|v| name(*v)).collect();
     match names.len() {
         0 => String::new(),
         1 => names[0].clone(),
-        n => format!("{} and {}", names[..n - 1].join(", "), names[n - 1]),
+        n => trf("{} and {}", &[&names[..n - 1].join(", "), &names[n - 1]]),
     }
 }
 
 fn format_run(dt: NaiveDateTime, now: NaiveDateTime, with_seconds: bool) -> String {
     let delta = dt - now;
     let rel = if delta.num_days() >= 1 {
-        format!("in {}d {}h", delta.num_days(), delta.num_hours() % 24)
+        trf("in {}d {}h", &[&delta.num_days(), &(delta.num_hours() % 24)])
     } else if delta.num_hours() >= 1 {
-        format!("in {}h {}m", delta.num_hours(), delta.num_minutes() % 60)
+        trf("in {}h {}m", &[&delta.num_hours(), &(delta.num_minutes() % 60)])
     } else if delta.num_minutes() >= 1 {
-        format!("in {}m", delta.num_minutes())
+        trf("in {}m", &[&delta.num_minutes()])
     } else {
-        format!("in {}s", delta.num_seconds().max(1))
+        trf("in {}s", &[&delta.num_seconds().max(1)])
     };
-    let fmt = if with_seconds { "%a %Y-%m-%d %H:%M:%S" } else { "%a %Y-%m-%d %H:%M" };
-    format!("{}  ·  {rel}", dt.format(fmt))
+    let fmt = if with_seconds { "%Y-%m-%d %H:%M:%S" } else { "%Y-%m-%d %H:%M" };
+    format!("{} {}  ·  {rel}", tr(&dt.format("%a").to_string()), dt.format(fmt))
 }
 
 /// Parses a CRON expression and calculates human description and upcoming runs.

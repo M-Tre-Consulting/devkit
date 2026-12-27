@@ -34,6 +34,16 @@ export global App {
     // focused field that disappears would otherwise swallow Android's back gesture.
     in-out property <int> focus_release;
 
+    // Where the text cursor is, in window coordinates. Text fields report it, and the page
+    // scrolls it above the keyboard.
+    in-out property <length> caret_y; // 0 until a field had the cursor
+    out property <int> caret_moved;
+    in-out property <length> visible_bottom;
+    public function show_caret(y: length) {
+        root.caret_y = y;
+        root.caret_moved += 1;
+    }
+
     // Navigation
     in-out property <int> tab: 0; // 0 = home, 1 = recent, 2 = favorites, 3 = settings
     in-out property <ToolInfo> tool; // the open (or last open) tool
@@ -88,12 +98,14 @@ export global App {
     in-out property <int> graphics_backend: 0;
     in property <string> active_renderer;
     in-out property <bool> peak_refresh;
+    in-out property <int> language; // system, English, Italiano
     in-out property <bool> nav_pill; // floating navigation instead of the full-width bar
     /// Space that scrolling pages leave free for the floating navigation.
     out property <length> nav_space: root.nav_pill ? 96px + root.inset_bottom : 0px;
     callback set_theme_mode(int);
     callback set_pure_black(bool);
     callback set_nav_pill(bool);
+    callback set_language(int);
     callback set_dynamic_color(bool);
     callback set_hash_algorithm(int);
     callback set_uuid_version(int);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { App, Body, Card, Group, ChipScroller, Chip, Field, Heading, Label, Mono, Notice, SectionTitle, Segment, Theme, Tone, ToolPage } from "../../components/kit.slint";
+import { App, Body, Card, Group, ChipScroller, Chip, Field, Heading, Label, Mono, Notice, SectionTitle, Segment, Theme, Tone, Pane, ToolPage } from "../../components/kit.slint";
 import { TextApi, CronResult } from "../../api/text.slint";
 
 export component CronScreen inherits ToolPage {
@@ -15,47 +15,55 @@ export component CronScreen inherits ToolPage {
         root.update();
     }
 
-    Field {
-        label: @tr("Cron expression");
-        placeholder: "*/15 * * * *";
-        text <=> root.expression;
-        edited => { root.update(); }
-    }
-    Label {
-        text: @tr("minute   hour   day   month   weekday");
-        horizontal-alignment: center;
-        color: Theme.outline;
-    }
-    ChipScroller {
-        for preset in ["* * * * *", "0 * * * *", "0 0 * * *", "0 9 * * MON-FRI", "0 0 1 * *", "@weekly"] : Chip {
-            text: preset;
-            selected: preset == root.expression;
-            clicked => {
-                root.expression = preset;
-                root.update();
+    Pane {
+        row: 0;
+        col: 0;
+        Field {
+            label: @tr("Cron expression");
+            placeholder: "*/15 * * * *";
+            text <=> root.expression;
+            edited => { root.update(); }
+        }
+        Label {
+            text: @tr("minute   hour   day   month   weekday");
+            horizontal-alignment: center;
+            color: Theme.outline;
+        }
+        ChipScroller {
+            for preset in ["* * * * *", "0 * * * *", "0 0 * * *", "0 9 * * MON-FRI", "0 0 1 * *", "@weekly"] : Chip {
+                text: preset;
+                selected: preset == root.expression;
+                clicked => {
+                    root.expression = preset;
+                    root.update();
+                }
             }
         }
+        if root.result.error != "" : Notice { text: root.result.error; }
     }
-    if root.result.error != "" : Notice { text: root.result.error; }
-    if root.result.description != "" : Card {
-        VerticalLayout {
-            padding: 18px;
-            Heading { text: root.result.description; font-size: 18px; wrap: word-wrap; }
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        if root.result.description != "" : Card {
+            VerticalLayout {
+                padding: 18px;
+                Heading { text: root.result.description; font-size: 18px; wrap: word-wrap; }
+            }
         }
-    }
-    if root.result.runs.length > 0 : SectionTitle { text: @tr("Next runs"); }
-    if root.result.runs.length > 0 : Group {
-        for run[i] in root.result.runs : Segment {
-            first: i == 0;
-            last: i == root.result.runs.length - 1;
-            name: run;
-            clicked => { App.copy(run); }
-            HorizontalLayout {
-                padding: 12px;
-                padding-left: 16px;
-                spacing: 14px;
-                Mono { width: 14px; text: i + 1; color: Tone.of(3); wrap: no-wrap; }
-                Mono { horizontal-stretch: 1; text: run; }
+        if root.result.runs.length > 0 : SectionTitle { text: @tr("Next runs"); }
+        if root.result.runs.length > 0 : Group {
+            for run[i] in root.result.runs : Segment {
+                first: i == 0;
+                last: i == root.result.runs.length - 1;
+                name: run;
+                clicked => { App.copy(run); }
+                HorizontalLayout {
+                    padding: 12px;
+                    padding-left: 16px;
+                    spacing: 14px;
+                    Mono { width: 14px; text: i + 1; color: Tone.of(3); wrap: no-wrap; }
+                    Mono { horizontal-stretch: 1; text: run; }
+                }
             }
         }
     }

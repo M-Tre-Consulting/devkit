@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut of tool 9. Icon "folder_zip": Material Symbols, Apache License 2.0 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background>
+        <color android:color="#FFE16D" />
+    </background>
+    <foreground>
+        <vector
+            android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <group android:translateX="36" android:translateY="36" android:scaleX="0.0375" android:scaleY="0.0375">
+                <group android:translateY="960">
+                    <path android:fillColor="#221B00" android:pathData="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h207q16 0 30.5 6t25.5 17l57 57h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm400-80h80v-80h80v-80h-80v-80h80v-80h-80v-80h-80v80h80v80h-80v80h80v80h-80v80Z" />
+                </group>
+            </group>
+        </vector>
+    </foreground>
+</adaptive-icon>

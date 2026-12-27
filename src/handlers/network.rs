@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
+use devkit_core::i18n::{tr, tr_message, trf};
 use devkit_core::tools::network::{dns, http_client, lan_scout, reference, subnet, tls_inspector};
 use devkit_platform as platform;
 use devkit_ui::{
@@ -9,7 +10,7 @@ use devkit_ui::{
 };
 use slint::ComponentHandle;
 
-use super::{in_background, model, row, rows, rows_result, weak};
+use super::{error, in_background, model, row, rows, rows_result, weak};
 
 pub fn bind(ui: &AppWindow) {
     let api = ui.global::<NetworkApi>();
@@ -34,7 +35,7 @@ pub fn bind(ui: &AppWindow) {
         model(
             found
                 .into_iter()
-                .map(|e| ReferenceItem { code: e.code.into(), name: e.name.into(), detail: e.detail.into() })
+                .map(|e| ReferenceItem { code: e.code.into(), name: tr(e.name).into(), detail: tr(e.detail).into() })
                 .collect(),
         )
     });
@@ -54,7 +55,7 @@ pub fn bind(ui: &AppWindow) {
                 api.set_tls_busy(false);
                 api.set_tls_result(match result {
                     Ok(report) => tls_result(report),
-                    Err(e) => TlsResult { error: e.into(), ..Default::default() },
+                    Err(e) => TlsResult { error: error(e), ..Default::default() },
                 });
             },
         );
@@ -73,21 +74,21 @@ pub fn bind(ui: &AppWindow) {
                 api.set_dns_busy(false);
                 api.set_dns_result(match result {
                     Ok(r) => DnsResult {
-                        summary: format!("{} records from {} in {} ms", r.records.len(), r.server, r.elapsed_ms).into(),
+                        summary: trf("{} records from {} in {} ms", &[&r.records.len(), &r.server, &r.elapsed_ms]).into(),
                         records: model(
                             r.records
                                 .into_iter()
                                 .map(|r| DnsRecord {
                                     kind: r.kind.into(),
                                     name: r.name.into(),
-                                    value: r.value.into(),
+                                    value: tr(&r.value).into(),
                                     ttl: ttl(r.ttl).into(),
                                 })
                                 .collect(),
                         ),
                         ..Default::default()
                     },
-                    Err(e) => DnsResult { error: e.into(), ..Default::default() },
+                    Err(e) => DnsResult { error: error(e), ..Default::default() },
                 });
             },
         );
@@ -110,7 +111,7 @@ fn ttl(seconds: u32) -> String {
         0..=119 => format!("{seconds} s"),
         120..=7199 => format!("{} min", seconds / 60),
         7200..=172_799 => format!("{} h", seconds / 3600),
-        _ => format!("{} days", seconds / 86400),
+        _ => trf("{} days", &[&(seconds / 86400)]),
     }
 }
 
@@ -142,7 +143,7 @@ fn bind_http(api: &NetworkApi<'_>, ui: slint::Weak<AppWindow>) {
             body: r.body.into(),
             error: "".into(),
         },
-        Err(e) => HttpRequest { error: e.into(), ..Default::default() },
+        Err(e) => HttpRequest { error: error(e), ..Default::default() },
     });
     api.on_http_export_curl(|method, url, headers, body| {
         http_client::export_to_curl(&http_request(method, &url, &headers, &body)).into()
@@ -174,7 +175,7 @@ fn bind_http(api: &NetworkApi<'_>, ui: slint::Weak<AppWindow>) {
                         truncated: r.truncated,
                         error: "".into(),
                     },
-                    Err(e) => HttpResult { error: e.into(), ..Default::default() },
+                    Err(e) => HttpResult { error: error(e), ..Default::default() },
                 });
             },
         );
@@ -206,7 +207,7 @@ fn bind_lan(api: &NetworkApi<'_>, ui: slint::Weak<AppWindow>) {
         start(&ui_weak, |api| {
             api.set_lan_busy(true);
             api.set_lan_result(LanResult::default());
-            api.set_lan_progress(format!("Checking {} ports on {host}", ports.len()).into());
+            api.set_lan_progress(trf("Checking {} ports on {}", &[&ports.len(), &host]).into());
         });
         in_background(
             &ui_weak,
@@ -219,7 +220,7 @@ fn bind_lan(api: &NetworkApi<'_>, ui: slint::Weak<AppWindow>) {
         start(&ui, |api| {
             api.set_lan_busy(true);
             api.set_lan_result(LanResult::default());
-            api.set_lan_progress("Reading the network configuration".into());
+            api.set_lan_progress(tr("Reading the network configuration").into());
         });
         let progress = ui.clone();
         in_background(
@@ -233,7 +234,7 @@ fn bind_lan(api: &NetworkApi<'_>, ui: slint::Weak<AppWindow>) {
                 if probed == 0 {
                     return Err("Not connected to a local network (Wi-Fi or Ethernet)".into());
                 }
-                let message = format!("Probing {probed} addresses around {device}");
+                let message = trf("Probing {} addresses around {}", &[&probed, &device]);
                 let _ = progress
                     .upgrade_in_event_loop(move |ui| ui.global::<NetworkApi>().set_lan_progress(message.into()));
                 let gateway = net.gateway_ip.unwrap_or_default();
@@ -253,7 +254,7 @@ fn finish_lan(ui: &AppWindow, result: Result<LanResult, String>) {
 }
 
 fn lan_error(message: String) -> LanResult {
-    LanResult { error: message.into(), ..Default::default() }
+    LanResult { error: error(message), ..Default::default() }
 }
 
 fn ports_result(ports: Vec<lan_scout::PortScanResult>) -> LanResult {
@@ -265,7 +266,7 @@ fn ports_result(ports: Vec<lan_scout::PortScanResult>) -> LanResult {
             speaks_tls: matches!(p.port, 443 | 465 | 636 | 853 | 990 | 993 | 995 | 6443 | 8443),
             speaks_http: matches!(p.port, 80 | 3000..=3010 | 5000 | 8000..=8100 | 8888 | 9000 | 9090),
             service: p.service_name.into(),
-            detail: p.description.into(),
+            detail: tr(&p.description).into(),
             latency_ms: int(p.latency_ms),
         })
         .collect();
@@ -313,7 +314,7 @@ fn publish_network(ui: &slint::Weak<AppWindow>, net: &lan_scout::NetworkIdentity
         if !net.dns_servers.is_empty() {
             summary.push(format!("DNS {}", net.dns_servers.join(", ")));
         }
-        api.set_device_ip(net.device_ip.unwrap_or_else(|| "Not connected".into()).into());
+        api.set_device_ip(net.device_ip.unwrap_or_else(|| tr("Not connected").into()).into());
         api.set_gateway(net.gateway_ip.unwrap_or_default().into());
         api.set_network_summary(summary.join("  ").into());
         // The lookup engine talks IPv4 or IPv6, but link-local servers need a zone it cannot name.
@@ -331,12 +332,12 @@ fn tls_result(r: tls_inspector::TlsReport) -> TlsResult {
             row("Cipher suite", r.cipher_suite),
             row("Address", format!("{}:{}", r.ip, r.port)),
             row("ALPN", r.alpn),
-            row("Timing", format!("{} ms connect, {} ms handshake", r.connect_ms, r.handshake_ms)),
+            row("Timing", trf("{} ms connect, {} ms handshake", &[&r.connect_ms, &r.handshake_ms])),
         ]),
         host: r.host.into(),
         trusted: r.trusted,
         hostname_matches: r.hostname_matches,
-        verify_error: r.verify_error.into(),
+        verify_error: tr_message(&r.verify_error).into(),
         chain: model(
             r.chain
                 .into_iter()

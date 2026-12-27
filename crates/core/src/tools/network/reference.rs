@@ -3,6 +3,8 @@
 
 //! Cheat sheet: searchable HTTP status codes, well-known ports, POSIX signals and exit codes.
 
+use crate::i18n::tr;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Entry {
     pub code: &'static str,
@@ -167,6 +169,8 @@ pub fn search(index: i32, query: &str) -> Vec<&'static Entry> {
                 || in_range(e.code, &q)
                 || e.name.to_lowercase().contains(&q)
                 || e.detail.to_lowercase().contains(&q)
+                || tr(e.name).to_lowercase().contains(&q)
+                || tr(e.detail).to_lowercase().contains(&q)
         })
         .collect()
 }

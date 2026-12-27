@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
+use devkit_core::i18n::tr;
 use devkit_core::tools::security::{chmod, hash, jwt, password, uuid};
 use devkit_ui::{AppWindow, HashResult, JwtResult, ListResult, SecretResult, SecurityApi};
 use slint::{ComponentHandle, SharedString};
 
-use super::{model, row, rows_result};
+use super::{error, model, row, rows_result};
 
 pub fn bind(ui: &AppWindow) {
     let api = ui.global::<SecurityApi>();
@@ -14,7 +15,7 @@ pub fn bind(ui: &AppWindow) {
         let algorithm = hash::HashAlgorithm::from_index(algorithm);
         match hash::calculate(&hash::HashInput { input_text: text.into(), algorithm }) {
             Ok(h) => HashResult { hex: h.hex_digest.into(), base64: h.base64_digest.into(), error: "".into() },
-            Err(e) => HashResult { error: e.to_string().into(), ..Default::default() },
+            Err(e) => HashResult { error: error(e), ..Default::default() },
         }
     });
 
@@ -25,7 +26,7 @@ pub fn bind(ui: &AppWindow) {
                 items: model(out.uuids.into_iter().map(SharedString::from).collect()),
                 error: "".into(),
             },
-            Err(e) => ListResult { error: e.to_string().into(), ..Default::default() },
+            Err(e) => ListResult { error: error(e), ..Default::default() },
         }
     });
 
@@ -43,12 +44,12 @@ pub fn bind(ui: &AppWindow) {
                 signature: j.signature.into(),
                 algorithm: j.algorithm.into(),
                 status,
-                status_text: status_text.into(),
+                status_text: tr(status_text).into(),
                 expires: if status == 0 { "".into() } else { j.expiration_time.into() },
                 error: "".into(),
             }
         }
-        Err(e) => JwtResult { error: e.to_string().into(), ..Default::default() },
+        Err(e) => JwtResult { error: error(e), ..Default::default() },
     });
 
     api.on_chmod(|mode| {
@@ -80,7 +81,7 @@ pub fn bind(ui: &AppWindow) {
                 strength: password::strength(s.entropy_bits),
                 error: "".into(),
             },
-            Err(e) => SecretResult { error: e.into(), ..Default::default() },
+            Err(e) => SecretResult { error: error(e), ..Default::default() },
         }
     });
 }

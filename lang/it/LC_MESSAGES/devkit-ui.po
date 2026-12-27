@@ -1,0 +1,2211 @@
+# Italian translation of DevKit. Used by the Slint markup and by crates/core/src/i18n.rs.
+# SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# --- Interface
+
+msgid "26 tools, instant results"
+msgstr "26 strumenti, risultati immediati"
+
+msgid "2FA code"
+msgstr "Codice 2FA"
+
+msgid "2 spaces"
+msgstr "2 spazi"
+
+msgid "4 spaces"
+msgstr "4 spazi"
+
+msgid "About"
+msgstr "Informazioni"
+
+msgid "About DevKit"
+msgstr "Informazioni su DevKit"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "added"
+msgstr "aggiunte"
+
+msgid "Add to favorites"
+msgstr "Aggiungi ai preferiti"
+
+msgid "A floating pill instead of the bottom bar"
+msgstr "Una pillola fluttuante al posto della barra in basso"
+
+msgid "after"
+msgstr "dopo"
+
+msgid "After"
+msgstr "Dopo"
+
+msgid "All"
+msgstr "Tutti"
+
+msgid "Any color format"
+msgstr "Qualsiasi formato di colore"
+
+msgid "Apache License 2.0. The source is at github.com/M-Tre-Consulting/devkit."
+msgstr "Apache License 2.0. Il codice sorgente è su github.com/M-Tre-Consulting/devkit."
+
+msgid "A pocket workbench for developers, made by M-Tre Consulting."
+msgstr "Un banco da lavoro tascabile per sviluppatori, creato da M-Tre Consulting."
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+msgid "Ask the system for the fastest display mode. Turn it off if scrolling feels uneven."
+msgstr "Chiede al sistema la modalità più veloce dello schermo. Disattivala se lo scorrimento è irregolare."
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Automatic"
+msgstr "Automatica"
+
+msgid "Avoid look-alikes"
+msgstr "Evita caratteri simili"
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Background color"
+msgstr "Colore dello sfondo"
+
+msgid "Balanced"
+msgstr "Bilanciata"
+
+msgid "before"
+msgstr "prima"
+
+msgid "Before"
+msgstr "Prima"
+
+msgid "Binary"
+msgstr "Binario"
+
+msgid "Bit {}"
+msgstr "Bit {}"
+
+msgid "Bits"
+msgstr "Bit"
+
+msgid "{} bits of entropy"
+msgstr "{} bit di entropia"
+
+msgid "Body"
+msgstr "Corpo"
+
+msgid "Body text at 15 px. Can you read this comfortably at arm's length?"
+msgstr "Testo normale a 15 px. Riesci a leggerlo bene tenendo il telefono a distanza?"
+
+msgid "Built with Slint. Fonts: Google Sans Flex and Google Sans Code, SIL Open Font License. Icons: Material Symbols, Apache License 2.0. Word list: BIP-39."
+msgstr "Realizzata con Slint. Font: Google Sans Flex e Google Sans Code, SIL Open Font License. Icone: Material Symbols, Apache License 2.0. Elenco di parole: BIP-39."
+
+msgid "bytes"
+msgstr "byte"
+
+msgid "Certificate chain"
+msgstr "Catena di certificati"
+
+msgid "change"
+msgstr "variazione"
+
+msgid "Change case"
+msgstr "Maiuscole"
+
+msgid "Changed text"
+msgstr "Testo modificato"
+
+msgid "Changes"
+msgstr "Differenze"
+
+msgid "characters"
+msgstr "caratteri"
+
+msgid "Characters"
+msgstr "Caratteri"
+
+msgid "Clear"
+msgstr "Cancella"
+
+msgid "Code, name or description"
+msgstr "Codice, nome o descrizione"
+
+msgid "Common"
+msgstr "Comuni"
+
+msgid "Compare with an expected digest"
+msgstr "Confronta con un digest atteso"
+
+msgid "Compress"
+msgstr "Comprimi"
+
+msgid "Connecting…"
+msgstr "Connessione…"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Copy all"
+msgstr "Copia tutti"
+
+msgid "Copy as patch"
+msgstr "Copia come patch"
+
+msgid "Copy settings and favorites as JSON"
+msgstr "Copia impostazioni e preferiti come JSON"
+
+msgid "Cron expression"
+msgstr "Espressione cron"
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Dark theme with black surfaces, for OLED screens"
+msgstr "Tema scuro con superfici nere, per schermi OLED"
+
+msgid "Data"
+msgstr "Dati"
+
+msgid "{} days left"
+msgstr "{} giorni rimasti"
+
+msgid "Decode"
+msgstr "Decodifica"
+
+msgid "Decompress"
+msgstr "Decomprimi"
+
+msgid "Defaults"
+msgstr "Valori predefiniti"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "Domain or IP address"
+msgstr "Dominio o indirizzo IP"
+
+msgid "Dot matches newline"
+msgstr "Il punto include gli a capo"
+
+msgid "Edit lines"
+msgstr "Modifica righe"
+
+msgid "Empty body"
+msgstr "Corpo vuoto"
+
+msgid "Encode"
+msgstr "Codifica"
+
+msgid "Encoded content"
+msgstr "Contenuto codificato"
+
+msgid "Encoded text"
+msgstr "Testo codificato"
+
+msgid "English"
+msgstr "English"
+
+msgid "Ends with = to a multiple of four"
+msgstr "Termina con = fino a un multiplo di quattro"
+
+msgid "Epoch or date"
+msgstr "Epoch o data"
+
+msgid "Example"
+msgstr "Esempio"
+
+msgid "Excellent"
+msgstr "Eccellente"
+
+msgid "Execute"
+msgstr "Esecuzione"
+
+msgid "Exit codes"
+msgstr "Uscita"
+
+msgid "expired {} days ago"
+msgstr "scaduto da {} giorni"
+
+msgid "Export settings"
+msgstr "Esporta impostazioni"
+
+msgid "Fail"
+msgstr "No"
+
+msgid "Fair"
+msgstr "Discreta"
+
+msgid "Fast"
+msgstr "Veloce"
+
+msgid "Favorites"
+msgstr "Preferiti"
+
+msgid "Find hosts"
+msgstr "Trova host"
+
+msgid "First timestamp format"
+msgstr "Primo formato di data"
+
+msgid "Formatted"
+msgstr "Formattato"
+
+msgid "gateway"
+msgstr "gateway"
+
+msgid "Gateway {}"
+msgstr "Gateway {}"
+
+msgid "Generate"
+msgstr "Genera"
+
+msgid "Get started"
+msgstr "Inizia"
+
+msgid "Graphics"
+msgstr "Grafica"
+
+msgid "Group"
+msgstr "Gruppo"
+
+msgid "GZip as Base64"
+msgstr "GZip in Base64"
+
+msgid "Hash algorithm"
+msgstr "Algoritmo di hash"
+
+msgid "Header, {}"
+msgstr "Intestazione, {}"
+
+msgid "Headers"
+msgstr "Header"
+
+msgid "Hex"
+msgstr "Hex"
+
+msgid "Hidden network"
+msgstr "Rete nascosta"
+
+msgid "Highest refresh rate"
+msgstr "Frequenza massima"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Host, optionally with port"
+msgstr "Host, con porta facoltativa"
+
+msgid "{} hosts answered, {} addresses probed"
+msgstr "{} host hanno risposto, {} indirizzi controllati"
+
+msgid "How many"
+msgstr "Quanti"
+
+msgid "HTTP"
+msgstr "HTTP"
+
+msgid "Hyphens"
+msgstr "Trattini"
+
+msgid "Ignore case"
+msgstr "Ignora maiuscole"
+
+msgid "Ignore trailing whitespace"
+msgstr "Ignora gli spazi finali"
+
+msgid "Import settings"
+msgstr "Importa impostazioni"
+
+msgid "Inspect"
+msgstr "Analizza"
+
+msgid "Inspect certificate"
+msgstr "Analizza certificato"
+
+msgid "In use: {}. Changes apply after a restart. Automatic picks Vulkan on Adreno GPUs and OpenGL ES everywhere else."
+msgstr "In uso: {}. Le modifiche valgono dal prossimo avvio. Automatica sceglie Vulkan sulle GPU Adreno e OpenGL ES su tutte le altre."
+
+msgid "IPv4 address with prefix or mask"
+msgstr "Indirizzo IPv4 con prefisso o maschera"
+
+msgid "{} is trusted and the certificate matches."
+msgstr "{} è attendibile e il certificato corrisponde."
+
+msgid "It is decoded on this device and never leaves it. The signature is shown but not verified."
+msgstr "Viene decodificato su questo dispositivo e non lo lascia mai. La firma è mostrata ma non verificata."
+
+msgid "Join into one line"
+msgstr "Unisci in una riga"
+
+msgid "Jump back in"
+msgstr "Riprendi"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "Large response: only the beginning is shown."
+msgstr "Risposta molto grande: viene mostrato solo l'inizio."
+
+msgid "Large text at 24 px"
+msgstr "Testo grande a 24 px"
+
+msgid "Leaves out I, l, 1, O, o, 0 and |"
+msgstr "Esclude I, l, 1, O, o, 0 e |"
+
+msgid "Light"
+msgstr "Chiaro"
+
+msgid "lines"
+msgstr "righe"
+
+msgid "Loading"
+msgstr "Caricamento"
+
+msgid "Local time"
+msgstr "Ora locale"
+
+msgid "Looking up…"
+msgstr "Ricerca…"
+
+msgid "Look up"
+msgstr "Cerca"
+
+msgid "Matches"
+msgstr "Corrispondenze"
+
+msgid "minute   hour   day   month   weekday"
+msgstr "minuto   ora   giorno   mese   giorno sett."
+
+msgid "{} more lines. Copy the patch to see all of them."
+msgstr "Altre {} righe. Copia la patch per vederle tutte."
+
+msgid "Most tools update as you type."
+msgstr "La maggior parte si aggiorna mentre scrivi."
+
+msgid "{}, {} ms"
+msgstr "{}, {} ms"
+
+msgid "ms first byte"
+msgstr "ms risposta"
+
+msgid "{} ms, no common port open"
+msgstr "{} ms, nessuna porta comune aperta"
+
+msgid "{} ms, open: {}"
+msgstr "{} ms, aperte: {}"
+
+msgid "ms total"
+msgstr "ms totali"
+
+msgid "Multi-line"
+msgstr "Multiriga"
+
+msgid "Native"
+msgstr "Nativa"
+
+msgid "Network"
+msgstr "Rete"
+
+msgid "Network name"
+msgstr "Nome della rete"
+
+msgid "New code in {} s"
+msgstr "Nuovo codice tra {} s"
+
+msgid "Next runs"
+msgstr "Prossime esecuzioni"
+
+msgid "No accounts, ads or analytics. Only the network tools connect anywhere, and only to the host you enter or the DNS server you choose."
+msgstr "Niente account, pubblicità o analisi. Solo gli strumenti di rete si connettono, e solo all'host che inserisci o al server DNS che scegli."
+
+msgid "No accounts or tracking. Your text stays on this device unless you send it."
+msgstr "Niente account né tracciamento. Il tuo testo resta su questo dispositivo, a meno che non lo invii tu."
+
+msgid "No favorites yet"
+msgstr "Ancora nessun preferito"
+
+msgid "No match"
+msgstr "Nessuna corrispondenza"
+
+msgid "No matches"
+msgstr "Nessuna corrispondenza"
+
+msgid "Nothing here yet"
+msgstr "Ancora niente qui"
+
+msgid "No tool found"
+msgstr "Nessuno strumento trovato"
+
+msgid "Not trusted: {}"
+msgstr "Non attendibile: {}"
+
+msgid "Number"
+msgstr "Numero"
+
+msgid "Numbers"
+msgstr "Numeri"
+
+msgid "Octal"
+msgstr "Ottale"
+
+msgid "One header per line"
+msgstr "Un header per riga"
+
+msgid "Open"
+msgstr "Aperta"
+
+msgid "Open in HTTP Client"
+msgstr "Apri nel client HTTP"
+
+msgid "{} open of {} ports"
+msgstr "{} aperte su {} porte"
+
+msgid "Open source"
+msgstr "Open source"
+
+msgid "Open with"
+msgstr "Apri con"
+
+msgid "Original text"
+msgstr "Testo originale"
+
+msgid "Others"
+msgstr "Altri"
+
+msgid "Owner"
+msgstr "Utente"
+
+msgid "Padding"
+msgstr "Padding"
+
+msgid "Pass"
+msgstr "Sì"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Paste"
+msgstr "Incolla"
+
+msgid "Paste a command to import it"
+msgstr "Incolla un comando per importarlo"
+
+msgid "Paste a hex or Base64 checksum"
+msgstr "Incolla un checksum hex o Base64"
+
+msgid "Paste a JWT"
+msgstr "Incolla un JWT"
+
+msgid "Paste anything"
+msgstr "Incolla qualsiasi cosa"
+
+msgid "Paste minified or messy code"
+msgstr "Incolla codice minimizzato o disordinato"
+
+msgid "Pattern"
+msgstr "Espressione"
+
+msgid "Payload"
+msgstr "Payload"
+
+msgid "Performance"
+msgstr "Prestazioni"
+
+msgid "Phrase"
+msgstr "Frase"
+
+msgid "Pill navigation"
+msgstr "Navigazione a pillola"
+
+msgid "Plain text"
+msgstr "Testo semplice"
+
+msgid "Ports"
+msgstr "Porte"
+
+msgid "Ports and ranges, up to 1024"
+msgstr "Porte e intervalli, fino a 1024"
+
+msgid "Private"
+msgstr "Privata"
+
+msgid "Private by design"
+msgstr "Privata per scelta"
+
+msgid "Pure black"
+msgstr "Nero puro"
+
+msgid "Query parameters"
+msgstr "Parametri della query"
+
+msgid "Random bytes"
+msgstr "Byte casuali"
+
+msgid "Read"
+msgstr "Lettura"
+
+msgid "Recent"
+msgstr "Recenti"
+
+msgid "Redirected to {}"
+msgstr "Reindirizzato a {}"
+
+msgid "Refresh"
+msgstr "Aggiorna"
+
+msgid "removed"
+msgstr "rimosse"
+
+msgid "Remove duplicates"
+msgstr "Rimuovi duplicati"
+
+msgid "Remove empty lines"
+msgstr "Rimuovi righe vuote"
+
+msgid "Remove from favorites"
+msgstr "Rimuovi dai preferiti"
+
+msgid "Request body"
+msgstr "Corpo della richiesta"
+
+msgid "Response body"
+msgstr "Corpo della risposta"
+
+msgid "Response headers"
+msgstr "Header della risposta"
+
+msgid "Restore them from the clipboard"
+msgstr "Ripristinale dagli appunti"
+
+msgid "Reverse order"
+msgstr "Inverti l'ordine"
+
+msgid "Scan"
+msgstr "Scansiona"
+
+msgid "Scanning…"
+msgstr "Scansione…"
+
+msgid "Scan this host"
+msgstr "Scansiona questo host"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Search tools"
+msgstr "Cerca strumenti"
+
+msgid "Secret key"
+msgstr "Chiave segreta"
+
+msgid "Security"
+msgstr "Sicurezza"
+
+msgid "See the host, path and decoded parameters, and remove tracking tags before sharing."
+msgstr "Mostra host, percorso e parametri decodificati, e toglie i tag di tracciamento prima di condividere."
+
+msgid "Sending…"
+msgstr "Invio…"
+
+msgid "Send request"
+msgstr "Invia richiesta"
+
+msgid "Service"
+msgstr "Servizio"
+
+msgid "Services"
+msgstr "Servizi"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Shades"
+msgstr "Sfumature"
+
+msgid "Show closed"
+msgstr "Mostra chiuse"
+
+msgid "Signals"
+msgstr "Segnali"
+
+msgid "Signature, not verified"
+msgstr "Firma, non verificata"
+
+msgid "size"
+msgstr "dimensione"
+
+msgid "Smart Paste"
+msgstr "Incolla smart"
+
+msgid "Smart Paste recognizes tokens, links, JSON, colors and more, then opens the right tool."
+msgstr "Incolla smart riconosce token, link, JSON, colori e altro, poi apre lo strumento giusto."
+
+msgid "Sort A to Z"
+msgstr "Ordina dalla A alla Z"
+
+msgid "Sort Z to A"
+msgstr "Ordina dalla Z alla A"
+
+msgid "Source"
+msgstr "Sorgente"
+
+msgid "Special"
+msgstr "Speciali"
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "Swap"
+msgstr "Scambia"
+
+msgid "Swap colors"
+msgstr "Scambia i colori"
+
+msgid "Symbols"
+msgstr "Simboli"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Take a link apart"
+msgstr "Scomponi un link"
+
+msgid "Tap the star at the top of a tool to keep it here."
+msgstr "Tocca la stella in alto in uno strumento per tenerlo qui."
+
+msgid "tap to flip"
+msgstr "tocca per invertire"
+
+msgid "tap to use"
+msgstr "tocca per usare"
+
+msgid "Target host"
+msgstr "Host di destinazione"
+
+msgid "Test text"
+msgstr "Testo di prova"
+
+msgid "Text"
+msgstr "Testo"
+
+msgid "Text color"
+msgstr "Colore del testo"
+
+msgid "Text or link"
+msgstr "Testo o link"
+
+msgid "Texts"
+msgstr "Testi"
+
+msgid "Text & time"
+msgstr "Testo e tempo"
+
+msgid "Text to search"
+msgstr "Testo in cui cercare"
+
+msgid "The certificate is not valid for {}."
+msgstr "Il certificato non è valido per {}."
+
+msgid "The digests are different."
+msgstr "I digest sono diversi."
+
+msgid "The digests match."
+msgstr "I digest corrispondono."
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "The result appears here"
+msgstr "Il risultato appare qui"
+
+msgid "The texts are identical."
+msgstr "I testi sono identici."
+
+msgid "this device"
+msgstr "questo dispositivo"
+
+msgid "This network ({})"
+msgstr "Questa rete ({})"
+
+msgid "Thorough"
+msgstr "Accurata"
+
+msgid "Token"
+msgstr "Token"
+
+msgid "Tools you open show up here, newest first."
+msgstr "Gli strumenti che apri appaiono qui, dal più recente."
+
+msgid "Trim spaces"
+msgstr "Elimina gli spazi ai lati"
+
+msgid "Try a format, a protocol or an algorithm, such as yaml, cidr or sha."
+msgstr "Prova un formato, un protocollo o un algoritmo, come yaml, cidr o sha."
+
+msgid "Try another code or word."
+msgstr "Prova un altro codice o un'altra parola."
+
+msgid "Type or paste text"
+msgstr "Scrivi o incolla del testo"
+
+msgid "Type or paste the text to hash"
+msgstr "Scrivi o incolla il testo di cui calcolare l'hash"
+
+msgid "unchanged"
+msgstr "invariate"
+
+msgid "Unix time now"
+msgstr "Ora Unix attuale"
+
+msgid "Uppercase"
+msgstr "Maiuscole"
+
+msgid "Uppercase letters"
+msgstr "Lettere maiuscole"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "URL-safe alphabet"
+msgstr "Alfabeto per URL"
+
+msgid "Use now"
+msgstr "Usa ora"
+
+msgid "Uses - and _ instead of + and /"
+msgstr "Usa - e _ al posto di + e /"
+
+msgid "Use the accent colors of your system theme"
+msgstr "Usa i colori del tema di sistema"
+
+msgid "Use three or four digits from 0 to 7."
+msgstr "Usa tre o quattro cifre da 0 a 7."
+
+msgid "UUID version"
+msgstr "Versione UUID"
+
+msgid "v1 time"
+msgstr "v1 tempo"
+
+msgid "v4 random"
+msgstr "v4 casuale"
+
+msgid "v7 sortable"
+msgstr "v7 ordinabile"
+
+msgid "Version {}"
+msgstr "Versione {}"
+
+msgid "Version {}, privacy and licenses"
+msgstr "Versione {}, privacy e licenze"
+
+msgid "Wallpaper colors"
+msgstr "Colori dello sfondo"
+
+msgid "Weak"
+msgstr "Debole"
+
+msgid "Without tracking parameters"
+msgstr "Senza parametri di tracciamento"
+
+msgid "words"
+msgstr "parole"
+
+msgid "Words"
+msgstr "Parole"
+
+msgid "Write"
+msgstr "Scrittura"
+
+msgid "Written in Rust with a Slint interface. No web view."
+msgstr "Scritta in Rust con interfaccia Slint. Nessuna web view."
+
+msgid "Your data"
+msgstr "I tuoi dati"
+
+msgid "Your developer toolbox, in your pocket."
+msgstr "I tuoi strumenti da sviluppatore, in tasca."
+
+# --- Tools
+
+msgid "Subnet Calculator"
+msgstr "Calcolatore subnet"
+
+msgid "CIDR, masks and host ranges"
+msgstr "CIDR, maschere e intervalli di host"
+
+msgid "Hash Calculator"
+msgstr "Calcolatore hash"
+
+msgid "MD5, SHA and BLAKE digests"
+msgstr "Digest MD5, SHA e BLAKE"
+
+msgid "Encode and decode text"
+msgstr "Codifica e decodifica testo"
+
+msgid "UUID Generator"
+msgstr "Generatore UUID"
+
+msgid "v1, v4 and v7 in bulk"
+msgstr "v1, v4 e v7 in serie"
+
+msgid "Timestamp"
+msgstr "Timestamp"
+
+msgid "Epoch and date conversion"
+msgstr "Conversione tra epoch e date"
+
+msgid "Regex Tester"
+msgstr "Test regex"
+
+msgid "Live matches and groups"
+msgstr "Corrispondenze e gruppi dal vivo"
+
+msgid "Convert in both directions"
+msgstr "Conversione nei due sensi"
+
+msgid "Cron Parser"
+msgstr "Interprete cron"
+
+msgid "Schedules in plain English"
+msgstr "Pianificazioni a parole"
+
+msgid "Compress and decompress"
+msgstr "Comprimi e decomprimi"
+
+msgid "Code Formatter"
+msgstr "Formatta codice"
+
+msgid "Chmod Calculator"
+msgstr "Calcolatore chmod"
+
+msgid "Octal and symbolic modes"
+msgstr "Permessi ottali e simbolici"
+
+msgid "Color Converter"
+msgstr "Convertitore colori"
+
+msgid "Contrast Checker"
+msgstr "Verifica contrasto"
+
+msgid "WCAG ratio with preview"
+msgstr "Rapporto WCAG con anteprima"
+
+msgid "JWT Decoder"
+msgstr "Decoder JWT"
+
+msgid "Claims, algorithm and expiry"
+msgstr "Claim, algoritmo e scadenza"
+
+msgid "Compare text line by line"
+msgstr "Confronta testi riga per riga"
+
+msgid "Links, Wi-Fi and live 2FA"
+msgstr "Link, Wi-Fi e 2FA dal vivo"
+
+msgid "HTTP Client"
+msgstr "Client HTTP"
+
+msgid "Send requests, import cURL"
+msgstr "Invia richieste, importa cURL"
+
+msgid "Find hosts and open ports"
+msgstr "Trova host e porte aperte"
+
+msgid "TLS Inspector"
+msgstr "Analisi TLS"
+
+msgid "Certificates and ciphers"
+msgstr "Certificati e cifrari"
+
+msgid "Number Base"
+msgstr "Basi numeriche"
+
+msgid "Binary, octal, decimal, hex"
+msgstr "Binario, ottale, decimale, hex"
+
+msgid "Password Generator"
+msgstr "Generatore password"
+
+msgid "Passwords, phrases, tokens"
+msgstr "Password, frasi e token"
+
+msgid "URL Inspector"
+msgstr "Analisi URL"
+
+msgid "Parts, parameters, trackers"
+msgstr "Parti, parametri, tracciatori"
+
+msgid "Text Toolkit"
+msgstr "Strumenti di testo"
+
+msgid "Cases, lines and counts"
+msgstr "Maiuscole, righe e conteggi"
+
+msgid "DNS Lookup"
+msgstr "Ricerca DNS"
+
+msgid "A, MX, TXT and more"
+msgstr "A, MX, TXT e altri"
+
+msgid "Text Encoder"
+msgstr "Codifica testo"
+
+msgid "Cheat Sheet"
+msgstr "Promemoria"
+
+msgid "HTTP codes, ports, signals"
+msgstr "Codici HTTP, porte, segnali"
+
+# --- Messages and Smart Paste
+
+msgid "Copied"
+msgstr "Copiato"
+
+msgid "The clipboard is empty"
+msgstr "Gli appunti sono vuoti"
+
+msgid "Copy something first, then tap Smart Paste"
+msgstr "Prima copia qualcosa, poi tocca Incolla smart"
+
+msgid "Restart DevKit to use this renderer"
+msgstr "Riavvia DevKit per usare questa grafica"
+
+msgid "Settings and favorites copied as JSON"
+msgstr "Impostazioni e preferiti copiati come JSON"
+
+msgid "Settings and favorites restored"
+msgstr "Impostazioni e preferiti ripristinati"
+
+msgid "The clipboard does not hold a DevKit backup"
+msgstr "Negli appunti non c'è un backup di DevKit"
+
+msgid "Clipboard unavailable"
+msgstr "Appunti non disponibili"
+
+msgid "Something went wrong. Please try again."
+msgstr "Qualcosa è andato storto. Riprova."
+
+msgid "1 character"
+msgstr "1 carattere"
+
+msgid "{} characters"
+msgstr "{} caratteri"
+
+msgid "JWT token"
+msgstr "Token JWT"
+
+msgid "OTP auth URI"
+msgstr "URI OTP"
+
+msgid "HTTPS endpoint"
+msgstr "Endpoint HTTPS"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "IPv4 address"
+msgstr "Indirizzo IPv4"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Permission bits"
+msgstr "Permessi"
+
+msgid "Color"
+msgstr "Colore"
+
+msgid "Domain"
+msgstr "Dominio"
+
+msgid "Percent-encoded text"
+msgstr "Testo con codifica percentuale"
+
+msgid "JSON document"
+msgstr "Documento JSON"
+
+msgid "YAML document"
+msgstr "Documento YAML"
+
+msgid "Patch"
+msgstr "Patch"
+
+msgid "Base64 data"
+msgstr "Dati Base64"
+
+msgid "Markup"
+msgstr "Markup"
+
+msgid "Unix time (s)"
+msgstr "Ora Unix (s)"
+
+msgid "Unix time (ms)"
+msgstr "Ora Unix (ms)"
+
+msgid "Date & time"
+msgstr "Data e ora"
+
+# --- Result labels
+
+msgid "Usable hosts"
+msgstr "Host utilizzabili"
+
+msgid "First host"
+msgstr "Primo host"
+
+msgid "Last host"
+msgstr "Ultimo host"
+
+msgid "Broadcast"
+msgstr "Broadcast"
+
+msgid "Netmask"
+msgstr "Maschera di rete"
+
+msgid "Wildcard mask"
+msgstr "Maschera wildcard"
+
+msgid "Protocol"
+msgstr "Protocollo"
+
+msgid "Cipher suite"
+msgstr "Suite di cifratura"
+
+msgid "Address"
+msgstr "Indirizzo"
+
+msgid "Timing"
+msgstr "Tempi"
+
+msgid "{} ms connect, {} ms handshake"
+msgstr "{} ms connessione, {} ms handshake"
+
+msgid "Valid from"
+msgstr "Valido dal"
+
+msgid "Valid until"
+msgstr "Valido fino al"
+
+msgid "Subject"
+msgstr "Soggetto"
+
+msgid "Issuer"
+msgstr "Emittente"
+
+msgid "Alternative names"
+msgstr "Nomi alternativi"
+
+msgid "Public key"
+msgstr "Chiave pubblica"
+
+msgid "Signature"
+msgstr "Firma"
+
+msgid "SHA-256 fingerprint"
+msgstr "Impronta SHA-256"
+
+msgid "Serial number"
+msgstr "Numero di serie"
+
+msgid "{} records from {} in {} ms"
+msgstr "{} record da {} in {} ms"
+
+msgid "{} days"
+msgstr "{} giorni"
+
+msgid "Checking {} ports on {}"
+msgstr "Controllo di {} porte su {}"
+
+msgid "Reading the network configuration"
+msgstr "Lettura della configurazione di rete"
+
+msgid "Probing {} addresses around {}"
+msgstr "Controllo di {} indirizzi vicini a {}"
+
+msgid "Not connected to a local network (Wi-Fi or Ethernet)"
+msgstr "Non connesso a una rete locale (Wi-Fi o Ethernet)"
+
+msgid "Not connected"
+msgstr "Non connesso"
+
+msgid "Not expired"
+msgstr "Non scaduto"
+
+msgid "Expired"
+msgstr "Scaduto"
+
+msgid "This token never expires"
+msgstr "Questo token non scade mai"
+
+msgid "Expiry unknown"
+msgstr "Scadenza sconosciuta"
+
+msgid "Symbolic"
+msgstr "Simbolico"
+
+msgid "Command"
+msgstr "Comando"
+
+msgid "Unix seconds"
+msgstr "Secondi Unix"
+
+msgid "Unix milliseconds"
+msgstr "Millisecondi Unix"
+
+msgid "Readable"
+msgstr "Leggibile"
+
+msgid "{} to {}"
+msgstr "da {} a {}"
+
+msgid "(empty match)"
+msgstr "(corrispondenza vuota)"
+
+msgid "AA body text"
+msgstr "AA testo normale"
+
+msgid "AA large text"
+msgstr "AA testo grande"
+
+msgid "AAA body text"
+msgstr "AAA testo normale"
+
+msgid "AAA large text"
+msgstr "AAA testo grande"
+
+msgid "Icons and controls"
+msgstr "Icone e controlli"
+
+msgid "At least 4.5:1"
+msgstr "Almeno 4.5:1"
+
+msgid "At least 7:1"
+msgstr "Almeno 7:1"
+
+msgid "At least 3:1"
+msgstr "Almeno 3:1"
+
+msgid "At least 3:1, from 24 px or bold 19 px"
+msgstr "Almeno 3:1, da 24 px o 19 px in grassetto"
+
+msgid "Decimal"
+msgstr "Decimale"
+
+msgid "Signed decimal"
+msgstr "Decimale con segno"
+
+msgid "Hexadecimal"
+msgstr "Esadecimale"
+
+msgid "Scheme"
+msgstr "Schema"
+
+msgid "Port"
+msgstr "Porta"
+
+msgid "User"
+msgstr "Utente"
+
+msgid "Path"
+msgstr "Percorso"
+
+msgid "Fragment"
+msgstr "Frammento"
+
+# --- Cron
+
+msgid "Every day at midnight"
+msgstr "Ogni giorno a mezzanotte"
+
+msgid "At {}:{}"
+msgstr "Alle {}:{}"
+
+msgid "Every hour, on the hour"
+msgstr "Ogni ora, in punto"
+
+msgid "At minute {} past every hour"
+msgstr "Al minuto {} di ogni ora"
+
+msgid "At minute {} past {}"
+msgstr "Al minuto {}, {}"
+
+msgid "{} during hour {}"
+msgstr "{}, durante l'ora {}"
+
+msgid "every second"
+msgstr "ogni secondo"
+
+msgid "every minute"
+msgstr "ogni minuto"
+
+msgid "every hour"
+msgstr "ogni ora"
+
+msgid "every {} seconds"
+msgstr "ogni {} secondi"
+
+msgid "every {} minutes"
+msgstr "ogni {} minuti"
+
+msgid "every {} hours"
+msgstr "ogni {} ore"
+
+msgid "seconds {}"
+msgstr "secondi {}"
+
+msgid "minutes {}"
+msgstr "minuti {}"
+
+msgid "hours {}"
+msgstr "ore {}"
+
+msgid "{} through {}"
+msgstr "da {} a {}"
+
+msgid "{} and {}"
+msgstr "{} e {}"
+
+msgid "on day {} of the month"
+msgstr "giorno {} del mese"
+
+msgid "on {}"
+msgstr "{}"
+
+msgid "or on {}"
+msgstr "oppure {}"
+
+msgid "in {}"
+msgstr "({})"
+
+msgid "in {}d {}h"
+msgstr "tra {}g {}h"
+
+msgid "in {}h {}m"
+msgstr "tra {}h {}m"
+
+msgid "in {}m"
+msgstr "tra {}m"
+
+msgid "in {}s"
+msgstr "tra {}s"
+
+msgid "Sunday"
+msgstr "domenica"
+
+msgid "Monday"
+msgstr "lunedì"
+
+msgid "Tuesday"
+msgstr "martedì"
+
+msgid "Wednesday"
+msgstr "mercoledì"
+
+msgid "Thursday"
+msgstr "giovedì"
+
+msgid "Friday"
+msgstr "venerdì"
+
+msgid "Saturday"
+msgstr "sabato"
+
+msgid "January"
+msgstr "gennaio"
+
+msgid "February"
+msgstr "febbraio"
+
+msgid "March"
+msgstr "marzo"
+
+msgid "April"
+msgstr "aprile"
+
+msgid "May"
+msgstr "maggio"
+
+msgid "June"
+msgstr "giugno"
+
+msgid "July"
+msgstr "luglio"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "September"
+msgstr "settembre"
+
+msgid "October"
+msgstr "ottobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "dicembre"
+
+msgid "Mon"
+msgstr "lun"
+
+msgid "Tue"
+msgstr "mar"
+
+msgid "Wed"
+msgstr "mer"
+
+msgid "Thu"
+msgstr "gio"
+
+msgid "Fri"
+msgstr "ven"
+
+msgid "Sat"
+msgstr "sab"
+
+msgid "Sun"
+msgstr "dom"
+
+msgid "second"
+msgstr "secondo"
+
+msgid "minute"
+msgstr "minuto"
+
+msgid "hour"
+msgstr "ora"
+
+msgid "day of month"
+msgstr "giorno del mese"
+
+msgid "month"
+msgstr "mese"
+
+msgid "weekday"
+msgstr "giorno della settimana"
+
+msgid "Expected 5 fields (min hour day month weekday) or 6 with seconds first"
+msgstr "Servono 5 campi (minuto ora giorno mese giorno della settimana) o 6 con i secondi all'inizio"
+
+msgid "Enter a CRON expression, e.g. */15 * * * *"
+msgstr "Inserisci un'espressione cron, ad es. */15 * * * *"
+
+msgid "@reboot runs once at startup and has no schedule"
+msgstr "@reboot viene eseguito una volta all'avvio e non ha orari"
+
+msgid "Unknown macro '{}'"
+msgstr "Macro sconosciuta '{}'"
+
+msgid "This schedule never fires (e.g. February 30th)"
+msgstr "Questa pianificazione non scatta mai (ad es. 30 febbraio)"
+
+msgid "'{}' is not a valid {}"
+msgstr "'{}' non è un valore valido per {}"
+
+msgid "Range {} in {} field is reversed"
+msgstr "L'intervallo {} nel campo {} è invertito"
+
+msgid "Invalid step '{}' in {} field"
+msgstr "Passo '{}' non valido nel campo {}"
+
+msgid "Empty list item in {} field '{}'"
+msgstr "Elemento vuoto nel campo {} '{}'"
+
+msgid "{} {} is out of range {}-{}"
+msgstr "{} {} è fuori dall'intervallo {}-{}"
+
+# --- Errors
+
+msgid "Enter some text"
+msgstr "Inserisci del testo"
+
+msgid "Enter a number"
+msgstr "Inserisci un numero"
+
+msgid "'{}' is not a base {} digit"
+msgstr "'{}' non è una cifra in base {}"
+
+msgid "Value does not fit in {} bits"
+msgstr "Il valore non sta in {} bit"
+
+msgid "Could not resolve host '{}'"
+msgstr "Impossibile risolvere l'host '{}'"
+
+msgid "Enter at least one port, e.g. 22,80,8000-8010"
+msgstr "Inserisci almeno una porta, ad es. 22,80,8000-8010"
+
+msgid "Host IP address cannot be empty"
+msgstr "Inserisci l'indirizzo dell'host"
+
+msgid "Invalid IP or unresolvable hostname '{}': {}"
+msgstr "IP non valido o host non risolvibile '{}': {}"
+
+msgid "'{}' is not an IPv4 address"
+msgstr "'{}' non è un indirizzo IPv4"
+
+msgid "Range '{}' is reversed"
+msgstr "L'intervallo '{}' è invertito"
+
+msgid "'{}' is not a valid port (1-65535)"
+msgstr "'{}' non è una porta valida (1-65535)"
+
+msgid "Too many ports: at most {} per scan"
+msgstr "Troppe porte: al massimo {} per scansione"
+
+msgid "Hashing failed: {}"
+msgstr "Calcolo dell'hash non riuscito: {}"
+
+msgid "Compression failed: {}"
+msgstr "Compressione non riuscita: {}"
+
+msgid "Decompression failed: {}"
+msgstr "Decompressione non riuscita: {}"
+
+msgid "Decompressed output is not valid UTF-8: {}"
+msgstr "Il risultato decompresso non è UTF-8 valido: {}"
+
+msgid "Cannot read MAC address from system"
+msgstr "Impossibile leggere l'indirizzo MAC dal sistema"
+
+msgid "Cannot retrieve Android ID"
+msgstr "Impossibile leggere l'ID Android"
+
+msgid "Could not get Android ID"
+msgstr "Impossibile leggere l'ID Android"
+
+msgid "Could not generate requested number of unique UUIDs"
+msgstr "Impossibile generare il numero richiesto di UUID univoci"
+
+msgid "MAC address retrieval failed."
+msgstr "Lettura dell'indirizzo MAC non riuscita."
+
+msgid "Source code cannot be empty"
+msgstr "Inserisci del codice"
+
+msgid "Syntax error: {}"
+msgstr "Errore di sintassi: {}"
+
+msgid "Unclosed XML tag"
+msgstr "Tag XML non chiuso"
+
+msgid "Unsupported language"
+msgstr "Linguaggio non supportato"
+
+msgid "Enter a URL"
+msgstr "Inserisci un URL"
+
+msgid "Not a valid URL: {}"
+msgstr "URL non valido: {}"
+
+msgid "System random generator unavailable: {}"
+msgstr "Generatore casuale di sistema non disponibile: {}"
+
+msgid "Not valid Base64: {}"
+msgstr "Base64 non valido: {}"
+
+msgid "Output is not valid UTF-8"
+msgstr "Il risultato non è UTF-8 valido"
+
+msgid "Certificate expired on {}"
+msgstr "Certificato scaduto il {}"
+
+msgid "Certificate has been revoked"
+msgstr "Il certificato è stato revocato"
+
+msgid "Certificate has expired"
+msgstr "Il certificato è scaduto"
+
+msgid "Certificate is not valid for this hostname"
+msgstr "Il certificato non è valido per questo host"
+
+msgid "Certificate is not valid until {}"
+msgstr "Il certificato non è valido prima del {}"
+
+msgid "Certificate is not valid yet"
+msgstr "Il certificato non è ancora valido"
+
+msgid "Could not connect"
+msgstr "Connessione non riuscita"
+
+msgid "Could not connect to {}:{} ({})"
+msgstr "Connessione a {}:{} non riuscita ({})"
+
+msgid "Could not resolve '{}': {}"
+msgstr "Impossibile risolvere '{}': {}"
+
+msgid "Enter a hostname, host:port or https:// URL"
+msgstr "Inserisci un host, host:porta o un URL https://"
+
+msgid "Invalid certificate: {}"
+msgstr "Certificato non valido: {}"
+
+msgid "Invalid port '{}'"
+msgstr "Porta non valida '{}'"
+
+msgid "Invalid server name '{}'"
+msgstr "Nome del server non valido '{}'"
+
+msgid "Malformed IPv6 address"
+msgstr "Indirizzo IPv6 non valido"
+
+msgid "Missing hostname"
+msgstr "Manca il nome dell'host"
+
+msgid "No addresses found for '{}'"
+msgstr "Nessun indirizzo trovato per '{}'"
+
+msgid "Port must be between 1 and 65535"
+msgstr "La porta deve essere tra 1 e 65535"
+
+msgid "Server closed the connection during the TLS handshake"
+msgstr "Il server ha chiuso la connessione durante l'handshake TLS"
+
+msgid "Server sent TLS alert: {}"
+msgstr "Il server ha inviato un avviso TLS: {}"
+
+msgid "timed out"
+msgstr "tempo scaduto"
+
+msgid "TLS handshake failed: {}"
+msgstr "Handshake TLS non riuscito: {}"
+
+msgid "TLS handshake timed out"
+msgstr "Handshake TLS: tempo scaduto"
+
+msgid "Untrusted issuer (self-signed, private CA or incomplete chain)"
+msgstr "Emittente non attendibile (autofirmato, CA privata o catena incompleta)"
+
+msgid "Binary input may only contain 0 and 1"
+msgstr "Il testo binario può contenere solo 0 e 1"
+
+msgid "Binary input must be a multiple of 8 bits"
+msgstr "Il testo binario deve essere un multiplo di 8 bit"
+
+msgid "Incomplete % escape at the end"
+msgstr "Sequenza % incompleta alla fine"
+
+msgid "Invalid % escape at position {}"
+msgstr "Sequenza % non valida alla posizione {}"
+
+msgid "Invalid escape {}"
+msgstr "Sequenza non valida {}"
+
+msgid "Not valid hex: {}"
+msgstr "Hex non valido: {}"
+
+msgid "The decoded bytes are not UTF-8 text"
+msgstr "I byte decodificati non sono testo UTF-8"
+
+msgid "Unpaired surrogate in the escapes"
+msgstr "Surrogato spaiato nelle sequenze"
+
+msgid "Invalid Base32 secret: {}"
+msgstr "Chiave Base32 non valida: {}"
+
+msgid "Invalid character in Base32 string"
+msgstr "Carattere non valido nella stringa Base32"
+
+msgid "Payload cannot be empty"
+msgstr "Inserisci un contenuto"
+
+msgid "QR encoding failed: {}"
+msgstr "Creazione del QR non riuscita: {}"
+
+msgid "Secret key cannot be empty"
+msgstr "Inserisci la chiave segreta"
+
+msgid "Wi-Fi SSID cannot be empty"
+msgstr "Inserisci il nome della rete Wi-Fi"
+
+msgid "Connection failed{}"
+msgstr "Connessione non riuscita{}"
+
+msgid "Could not find a valid URL in the cURL command"
+msgstr "Nessun URL valido nel comando cURL"
+
+msgid "DNS lookup failed{}"
+msgstr "Ricerca DNS non riuscita{}"
+
+msgid "Failed while reading the response body: {}"
+msgstr "Errore durante la lettura della risposta: {}"
+
+msgid "Input does not start with 'curl'"
+msgstr "Il testo non inizia con 'curl'"
+
+msgid "Invalid URL{}"
+msgstr "URL non valido{}"
+
+msgid "Network I/O error{} (timeout or connection reset)"
+msgstr "Errore di rete{} (tempo scaduto o connessione interrotta)"
+
+msgid "Option '{}' is missing its value"
+msgstr "All'opzione '{}' manca il valore"
+
+msgid "Request failed: {}"
+msgstr "Richiesta non riuscita: {}"
+
+msgid "Too many redirects (limit 8)"
+msgstr "Troppi reindirizzamenti (limite 8)"
+
+msgid "Unsupported URL scheme"
+msgstr "Schema dell'URL non supportato"
+
+msgid "URL must start with http:// or https://"
+msgstr "L'URL deve iniziare con http:// o https://"
+
+msgid "Color input cannot be empty"
+msgstr "Inserisci un colore"
+
+msgid "Invalid background color specification: '{}'"
+msgstr "Colore dello sfondo non valido: '{}'"
+
+msgid "Invalid foreground color specification: '{}'"
+msgstr "Colore del testo non valido: '{}'"
+
+msgid "Invalid IP address"
+msgstr "Indirizzo IP non valido"
+
+msgid "Invalid prefix length"
+msgstr "Lunghezza del prefisso non valida"
+
+msgid "Invalid subnet format"
+msgstr "Formato della subnet non valido"
+
+msgid "Regex pattern cannot be empty"
+msgstr "Inserisci un'espressione regolare"
+
+msgid "Input is empty."
+msgstr "Inserisci un valore."
+
+msgid "Invalid datetime format. Expected ISO 8601 (e.g. 2023-11-14T22:13:20Z), RFC 2822, or YYYY-MM-DD HH:MM:SS."
+msgstr "Data non valida. Usa ISO 8601 (ad es. 2023-11-14T22:13:20Z), RFC 2822 o AAAA-MM-GG HH:MM:SS."
+
+msgid "Invalid local date."
+msgstr "Data locale non valida."
+
+msgid "Invalid local datetime (daylight saving time gap)."
+msgstr "Ora locale inesistente (passaggio all'ora legale)."
+
+msgid "Invalid timestamp Epoch format. Expected numeric seconds or milliseconds."
+msgstr "Epoch non valido. Servono secondi o millisecondi numerici."
+
+msgid "Timestamp milliseconds out of bounds."
+msgstr "Millisecondi fuori intervallo."
+
+msgid "Timestamp seconds out of bounds."
+msgstr "Secondi fuori intervallo."
+
+msgid "Invalid JSON: {}"
+msgstr "JSON non valido: {}"
+
+msgid "Invalid YAML: {}"
+msgstr "YAML non valido: {}"
+
+msgid "accepts no mail (null MX)"
+msgstr "non accetta posta (MX nullo)"
+
+msgid "Could not reach {}: {}"
+msgstr "Impossibile raggiungere {}: {}"
+
+msgid "{} did not answer in time"
+msgstr "{} non ha risposto in tempo"
+
+msgid "DNS error code {}"
+msgstr "Codice di errore DNS {}"
+
+msgid "DNS over TCP failed: {}"
+msgstr "DNS su TCP non riuscito: {}"
+
+msgid "DNS query failed"
+msgstr "Richiesta DNS non riuscita"
+
+msgid "Domain name is too long"
+msgstr "Il nome di dominio è troppo lungo"
+
+msgid "Enter a domain name or IP address"
+msgstr "Inserisci un dominio o un indirizzo IP"
+
+msgid "'{}' is not a valid domain name"
+msgstr "'{}' non è un nome di dominio valido"
+
+msgid "Network unavailable: {}"
+msgstr "Rete non disponibile: {}"
+
+msgid "No matching records for {}"
+msgstr "Nessun record per {}"
+
+msgid "'{}' is not a DNS server IP address"
+msgstr "'{}' non è l'indirizzo IP di un server DNS"
+
+msgid "The server failed to resolve this name (SERVFAIL)"
+msgstr "Il server non è riuscito a risolvere il nome (SERVFAIL)"
+
+msgid "The server refused the query"
+msgstr "Il server ha rifiutato la richiesta"
+
+msgid "The server sent a malformed answer"
+msgstr "Il server ha inviato una risposta non valida"
+
+msgid "This domain does not exist (NXDOMAIN)"
+msgstr "Questo dominio non esiste (NXDOMAIN)"
+
+msgid "Blue channel ({}) must be 0-255"
+msgstr "Il canale blu ({}) deve essere 0-255"
+
+msgid "Green channel ({}) must be 0-255"
+msgstr "Il canale verde ({}) deve essere 0-255"
+
+msgid "Red channel ({}) must be 0-255"
+msgstr "Il canale rosso ({}) deve essere 0-255"
+
+msgid "Hue ({}) must be 0-360"
+msgstr "La tonalità ({}) deve essere 0-360"
+
+msgid "Lightness ({}) must be 0-100%"
+msgstr "La luminosità ({}) deve essere 0-100%"
+
+msgid "Saturation ({}) must be 0-100%"
+msgstr "La saturazione ({}) deve essere 0-100%"
+
+msgid "Value ({}) must be 0-100%"
+msgstr "Il valore ({}) deve essere 0-100%"
+
+msgid "Color component out of range: '{}'"
+msgstr "Componente del colore fuori intervallo: '{}'"
+
+msgid "Invalid color format or value: '{}'"
+msgstr "Colore non valido: '{}'"
+
+msgid "Base64URL decode failed: '{}'"
+msgstr "Decodifica Base64URL non riuscita: '{}'"
+
+msgid "Expected 3 segments separated by dots, found {}"
+msgstr "Servono 3 segmenti separati da punti, trovati {}"
+
+msgid "Failed to parse segment JSON: '{}'"
+msgstr "JSON del segmento non valido: '{}'"
+
+msgid "JWT token cannot be empty"
+msgstr "Inserisci un token JWT"
+
+msgid "Payload or header is not valid UTF-8"
+msgstr "Payload o intestazione non sono UTF-8 validi"
+
+# --- LAN Scout services
+
+msgid "Alternate TLS web / admin UI"
+msgstr "Web TLS alternativo / pannello di amministrazione"
+
+msgid "Angular CLI dev server"
+msgstr "Server di sviluppo Angular CLI"
+
+msgid "Docker daemon (plain TCP!)"
+msgstr "Demone Docker (TCP in chiaro!)"
+
+msgid "Elasticsearch / OpenSearch"
+msgstr "Elasticsearch / OpenSearch"
+
+msgid "File Transfer Protocol"
+msgstr "Trasferimento file"
+
+msgid "Home Assistant Web Interface"
+msgstr "Interfaccia web di Home Assistant"
+
+msgid "Kubernetes API server"
+msgstr "Server API di Kubernetes"
+
+msgid "MongoDB Document Database"
+msgstr "Database a documenti MongoDB"
+
+msgid "MQTT message broker"
+msgstr "Broker di messaggi MQTT"
+
+msgid "Ollama local LLM server"
+msgstr "Server LLM locale Ollama"
+
+msgid "PostgreSQL Database Server"
+msgstr "Database PostgreSQL"
+
+msgid "Redis In-Memory Key-Value"
+msgstr "Archivio chiave-valore Redis"
+
+msgid "Secure Shell"
+msgstr "Shell sicura"
+
+msgid "Secure TLS Web Traffic"
+msgstr "Traffico web cifrato TLS"
+
+msgid "Standard Web Traffic"
+msgstr "Traffico web standard"
+
+msgid "Unencrypted remote shell"
+msgstr "Shell remota non cifrata"
+
+msgid "User-specified TCP port"
+msgstr "Porta TCP scelta da te"
+
+msgid "Virtual Network Computing"
+msgstr "Desktop remoto VNC"
+
+msgid "Vite / SvelteKit Dev Server"
+msgstr "Server di sviluppo Vite / SvelteKit"
+
+msgid "Windows NetBIOS session"
+msgstr "Sessione NetBIOS di Windows"
+
+msgid "Windows Remote Desktop"
+msgstr "Desktop remoto di Windows"
+
+msgid "Windows / Samba file shares"
+msgstr "Condivisioni file Windows / Samba"
+
+# --- Cheat Sheet
+
+msgid "Send the rest of the request body"
+msgstr "Invia il resto del corpo della richiesta"
+
+msgid "Upgrade accepted, for example to WebSocket"
+msgstr "Aggiornamento accettato, ad esempio a WebSocket"
+
+msgid "Preload headers before the final response"
+msgstr "Header da precaricare prima della risposta finale"
+
+msgid "Request succeeded"
+msgstr "Richiesta riuscita"
+
+msgid "A new resource exists, see Location"
+msgstr "Esiste una nuova risorsa, vedi Location"
+
+msgid "Queued for processing, not finished yet"
+msgstr "In coda, non ancora completata"
+
+msgid "Succeeded with an empty body"
+msgstr "Riuscita con corpo vuoto"
+
+msgid "Answer to a Range request"
+msgstr "Risposta a una richiesta Range"
+
+msgid "Update links; the method may change to GET"
+msgstr "Aggiorna i link; il metodo può diventare GET"
+
+msgid "Temporary redirect; the method may change to GET"
+msgstr "Reindirizzamento temporaneo; il metodo può diventare GET"
+
+msgid "Fetch the result with GET at Location"
+msgstr "Leggi il risultato con GET da Location"
+
+msgid "The cached copy is still valid"
+msgstr "La copia in cache è ancora valida"
+
+msgid "Temporary, method and body preserved"
+msgstr "Temporaneo, metodo e corpo invariati"
+
+msgid "Permanent, method and body preserved"
+msgstr "Permanente, metodo e corpo invariati"
+
+msgid "Malformed syntax or invalid parameters"
+msgstr "Sintassi errata o parametri non validi"
+
+msgid "Missing or invalid credentials"
+msgstr "Credenziali mancanti o non valide"
+
+msgid "Authenticated but not allowed"
+msgstr "Autenticato ma non autorizzato"
+
+msgid "No resource at this URL"
+msgstr "Nessuna risorsa a questo URL"
+
+msgid "See the Allow header for valid methods"
+msgstr "Vedi l'header Allow per i metodi validi"
+
+msgid "Cannot satisfy the Accept headers"
+msgstr "Impossibile soddisfare gli header Accept"
+
+msgid "The client took too long to send"
+msgstr "Il client ha impiegato troppo tempo a inviare"
+
+msgid "Clashes with the current state, for example an edit conflict"
+msgstr "In conflitto con lo stato attuale, ad esempio modifiche concorrenti"
+
+msgid "Permanently removed"
+msgstr "Rimossa definitivamente"
+
+msgid "If-Match or similar did not hold"
+msgstr "If-Match o simili non soddisfatto"
+
+msgid "Body exceeds the server limit"
+msgstr "Il corpo supera il limite del server"
+
+msgid "Check the Content-Type header"
+msgstr "Controlla l'header Content-Type"
+
+msgid "RFC 2324 joke, sometimes used to block bots"
+msgstr "Scherzo della RFC 2324, a volte usato per bloccare i bot"
+
+msgid "Well-formed but semantically invalid"
+msgstr "Sintassi corretta ma contenuto non valido"
+
+msgid "Refused to risk a replayed request"
+msgstr "Rifiutata per evitare richieste ripetute"
+
+msgid "Switch to the protocol in Upgrade"
+msgstr "Passa al protocollo indicato in Upgrade"
+
+msgid "Send a conditional request"
+msgstr "Invia una richiesta condizionale"
+
+msgid "Rate limited, see Retry-After"
+msgstr "Troppe richieste, vedi Retry-After"
+
+msgid "Shrink headers or cookies"
+msgstr "Riduci header o cookie"
+
+msgid "Blocked by legal demand"
+msgstr "Bloccata per motivi legali"
+
+msgid "Unhandled failure in the application"
+msgstr "Errore non gestito nell'applicazione"
+
+msgid "Method not supported by the server"
+msgstr "Metodo non supportato dal server"
+
+msgid "The upstream sent an invalid response"
+msgstr "Il server a monte ha dato una risposta non valida"
+
+msgid "Overloaded or in maintenance"
+msgstr "Sovraccarico o in manutenzione"
+
+msgid "The upstream did not answer in time"
+msgstr "Il server a monte non ha risposto in tempo"
+
+msgid "WebDAV: out of space"
+msgstr "WebDAV: spazio esaurito"
+
+msgid "Captive portal sign-in needed"
+msgstr "Serve l'accesso al portale della rete"
+
+msgid "File transfer, data and control"
+msgstr "Trasferimento file, dati e controllo"
+
+msgid "Secure shell, SFTP and SCP"
+msgstr "Shell sicura, SFTP e SCP"
+
+msgid "Mail relay between servers"
+msgstr "Inoltro della posta tra server"
+
+msgid "Name resolution, UDP and TCP"
+msgstr "Risoluzione dei nomi, UDP e TCP"
+
+msgid "Address assignment, UDP"
+msgstr "Assegnazione degli indirizzi, UDP"
+
+msgid "Network authentication"
+msgstr "Autenticazione di rete"
+
+msgid "Mail retrieval"
+msgstr "Ricezione della posta"
+
+msgid "Time synchronisation, UDP"
+msgstr "Sincronizzazione dell'ora, UDP"
+
+msgid "Mail access"
+msgstr "Accesso alla posta"
+
+msgid "Device monitoring and traps, UDP"
+msgstr "Monitoraggio dei dispositivi e trap, UDP"
+
+msgid "Routing between autonomous systems"
+msgstr "Instradamento tra sistemi autonomi"
+
+msgid "Directory access"
+msgstr "Accesso alla directory"
+
+msgid "Web over TLS, HTTP/3 over UDP"
+msgstr "Web su TLS, HTTP/3 su UDP"
+
+msgid "Windows file sharing"
+msgstr "Condivisione file di Windows"
+
+msgid "Mail submission over implicit TLS"
+msgstr "Invio della posta con TLS implicito"
+
+msgid "Log forwarding, UDP"
+msgstr "Inoltro dei log, UDP"
+
+msgid "Mail submission with STARTTLS"
+msgstr "Invio della posta con STARTTLS"
+
+msgid "Encrypted name resolution"
+msgstr "Risoluzione dei nomi cifrata"
+
+msgid "Oracle database listener"
+msgstr "Listener del database Oracle"
+
+msgid "IoT messaging, 8883 over TLS"
+msgstr "Messaggi IoT, 8883 su TLS"
+
+msgid "Network file system"
+msgstr "File system di rete"
+
+msgid "Engine API, 2376 over TLS"
+msgstr "API del motore, 2376 su TLS"
+
+msgid "Node, Rails, Grafana default"
+msgstr "Predefinita di Node, Rails e Grafana"
+
+msgid "MySQL and MariaDB"
+msgstr "MySQL e MariaDB"
+
+msgid "Windows remote desktop"
+msgstr "Desktop remoto di Windows"
+
+msgid "Flask default, Docker registry"
+msgstr "Predefinita di Flask, registro Docker"
+
+msgid "RabbitMQ, console on 15672"
+msgstr "RabbitMQ, console sulla 15672"
+
+msgid "Remote framebuffer"
+msgstr "Framebuffer remoto"
+
+msgid "Redis and Valkey"
+msgstr "Redis e Valkey"
+
+msgid "Admin consoles"
+msgstr "Console di amministrazione"
+
+msgid "Client and peer traffic"
+msgstr "Traffico tra client e nodi"
+
+msgid "Metrics server"
+msgstr "Server di metriche"
+
+msgid "REST API, also OpenSearch"
+msgstr "API REST, anche OpenSearch"
+
+msgid "Kubernetes node agent"
+msgstr "Agente dei nodi Kubernetes"
+
+msgid "In-memory cache"
+msgstr "Cache in memoria"
+
+msgid "Vite dev server"
+msgstr "Server di sviluppo Vite"
+
+msgid "Terminal closed; daemons usually reload"
+msgstr "Terminale chiuso; i demoni di solito ricaricano"
+
+msgid "Ctrl+\\, quits with a core dump"
+msgstr "Ctrl+\\, termina con un core dump"
+
+msgid "Illegal instruction"
+msgstr "Istruzione non valida"
+
+msgid "abort() was called"
+msgstr "È stata chiamata abort()"
+
+msgid "Bad memory access, for example misaligned"
+msgstr "Accesso alla memoria errato, ad esempio non allineato"
+
+msgid "Arithmetic error such as division by zero"
+msgstr "Errore aritmetico, come una divisione per zero"
+
+msgid "Immediate kill, cannot be caught"
+msgstr "Terminazione immediata, non intercettabile"
+
+msgid "Application defined"
+msgstr "Definito dall'applicazione"
+
+msgid "Invalid memory reference"
+msgstr "Riferimento di memoria non valido"
+
+msgid "Write to a closed pipe"
+msgstr "Scrittura su una pipe chiusa"
+
+msgid "Timer from alarm()"
+msgstr "Timer di alarm()"
+
+msgid "Polite termination request, default of kill"
+msgstr "Richiesta di terminazione, predefinita di kill"
+
+msgid "A child process stopped or exited"
+msgstr "Un processo figlio si è fermato o è terminato"
+
+msgid "Resume if stopped"
+msgstr "Riprende se fermo"
+
+msgid "Pause, cannot be caught"
+msgstr "Pausa, non intercettabile"
+
+msgid "Terminal window resized"
+msgstr "Finestra del terminale ridimensionata"
+
+msgid "Success"
+msgstr "Riuscito"
+
+msgid "The command completed"
+msgstr "Il comando è stato completato"
+
+msgid "General error"
+msgstr "Errore generico"
+
+msgid "Catch-all failure"
+msgstr "Errore non specificato"
+
+msgid "Usage error"
+msgstr "Errore d'uso"
+
+msgid "Misuse of a shell builtin or bad arguments"
+msgstr "Uso errato di un comando della shell o argomenti sbagliati"
+
+msgid "Timed out"
+msgstr "Tempo scaduto"
+
+msgid "Reported by the timeout command"
+msgstr "Segnalato dal comando timeout"
+
+msgid "Not executable"
+msgstr "Non eseguibile"
+
+msgid "Found but permission denied"
+msgstr "Trovato ma permesso negato"
+
+msgid "Command not found"
+msgstr "Comando non trovato"
+
+msgid "Check PATH and spelling"
+msgstr "Controlla PATH e ortografia"
+
+msgid "Killed by signal n"
+msgstr "Terminato dal segnale n"
+
+msgid "For example 128 + 15 = 143"
+msgstr "Ad esempio 128 + 15 = 143"
+
+msgid "Interrupted"
+msgstr "Interrotto"
+
+msgid "Aborted"
+msgstr "Annullato"
+
+msgid "Killed"
+msgstr "Terminato forzatamente"
+
+msgid "SIGKILL, often the out-of-memory killer"
+msgstr "SIGKILL, spesso per memoria esaurita"
+
+msgid "Segmentation fault"
+msgstr "Errore di segmentazione"
+
+msgid "Terminated"
+msgstr "Terminato"

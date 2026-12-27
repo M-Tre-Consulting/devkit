@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { Badge, Button, ChipRow, Editor, Field, Icons, Label, Notice, Output, SectionTitle, Segments, Stat, Theme, ToolPage } from "../../components/kit.slint";
+import { Badge, Button, ChipRow, Editor, Field, Icons, Label, Notice, Output, SectionTitle, Segments, Stat, Theme, Pane, ToolPage } from "../../components/kit.slint";
 import { NetworkApi } from "../../api/network.slint";
 
 export component HttpScreen inherits ToolPage {
@@ -41,69 +41,77 @@ export component HttpScreen inherits ToolPage {
         }
     }
 
-    ChipRow {
-        items: ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD"];
-        index <=> root.method;
-    }
-    Field {
-        label: @tr("URL");
-        placeholder: "https://api.example.com/v1";
-        text <=> root.url;
-        accepted => { root.send(); }
-    }
-    Segments {
-        items: [@tr("Headers"), @tr("Body"), "cURL"];
-        index <=> root.section;
-        changed(i) => {
-            if i == 2 { root.curl = NetworkApi.http_export_curl(root.method, root.url, root.headers, root.body); }
+    Pane {
+        row: 0;
+        col: 0;
+        ChipRow {
+            items: ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD"];
+            index <=> root.method;
+        }
+        Field {
+            label: @tr("URL");
+            placeholder: "https://api.example.com/v1";
+            text <=> root.url;
+            accepted => { root.send(); }
+        }
+        Segments {
+            items: [@tr("Headers"), @tr("Body"), "cURL"];
+            index <=> root.section;
+            changed(i) => {
+                if i == 2 { root.curl = NetworkApi.http_export_curl(root.method, root.url, root.headers, root.body); }
+            }
+        }
+        if root.section == 0 : Editor {
+            label: @tr("One header per line");
+            placeholder: "Authorization: Bearer …";
+            body_height: 60px;
+            text <=> root.headers;
+        }
+        if root.section == 1 : Editor {
+            label: @tr("Request body");
+            placeholder: "{\"key\": \"value\"}";
+            body_height: 60px;
+            text <=> root.body;
+        }
+        if root.section == 2 : Editor {
+            label: @tr("Paste a command to import it");
+            placeholder: "curl https://…";
+            body_height: 60px;
+            text <=> root.curl;
+            edited(text) => { if text != "" { root.import_curl(text); } }
+        }
+        if root.section == 2 && root.curl_error != "" : Notice { text: root.curl_error; }
+        Button {
+            text: NetworkApi.http_busy ? @tr("Sending…") : @tr("Send request");
+            icon: Icons.arrow_forward;
+            busy: NetworkApi.http_busy;
+            enabled: !NetworkApi.http_busy && root.url != "";
+            clicked => { root.send(); }
         }
     }
-    if root.section == 0 : Editor {
-        label: @tr("One header per line");
-        placeholder: "Authorization: Bearer …";
-        body_height: 60px;
-        text <=> root.headers;
-    }
-    if root.section == 1 : Editor {
-        label: @tr("Request body");
-        placeholder: "{\"key\": \"value\"}";
-        body_height: 60px;
-        text <=> root.body;
-    }
-    if root.section == 2 : Editor {
-        label: @tr("Paste a command to import it");
-        placeholder: "curl https://…";
-        body_height: 60px;
-        text <=> root.curl;
-        edited(text) => { if text != "" { root.import_curl(text); } }
-    }
-    if root.section == 2 && root.curl_error != "" : Notice { text: root.curl_error; }
-    Button {
-        text: NetworkApi.http_busy ? @tr("Sending…") : @tr("Send request");
-        icon: Icons.arrow_forward;
-        busy: NetworkApi.http_busy;
-        enabled: !NetworkApi.http_busy && root.url != "";
-        clicked => { root.send(); }
-    }
-    if NetworkApi.http_result.error != "" : Notice { text: NetworkApi.http_result.error; }
-    if NetworkApi.http_result.status > 0 : HorizontalLayout {
-        spacing: 8px;
-        Stat { value: NetworkApi.http_result.status; caption: NetworkApi.http_result.status_text; tint: root.status_tint(NetworkApi.http_result.status); }
-        Stat { value: NetworkApi.http_result.latency_ms; caption: @tr("ms total"); }
-        Stat { value: NetworkApi.http_result.ttfb_ms; caption: @tr("ms first byte"); }
-        Stat { value: NetworkApi.http_result.size; caption: @tr("size"); }
-    }
-    if NetworkApi.http_result.final_url != "" : Notice { kind: 3; text: @tr("Redirected to {}", NetworkApi.http_result.final_url); }
-    if NetworkApi.http_result.truncated : Notice { kind: 2; text: @tr("Large response: only the beginning is shown."); }
-    if NetworkApi.http_result.status > 0 : Output {
-        label: NetworkApi.http_result.content_type != "" ? NetworkApi.http_result.content_type : @tr("Response body");
-        text: NetworkApi.http_result.body;
-        placeholder: @tr("Empty body");
-        text_size: 13px;
-    }
-    if NetworkApi.http_result.headers != "" : Output {
-        label: @tr("Response headers");
-        text: NetworkApi.http_result.headers;
-        text_size: 13px;
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        if NetworkApi.http_result.error != "" : Notice { text: NetworkApi.http_result.error; }
+        if NetworkApi.http_result.status > 0 : HorizontalLayout {
+            spacing: 8px;
+            Stat { value: NetworkApi.http_result.status; caption: NetworkApi.http_result.status_text; tint: root.status_tint(NetworkApi.http_result.status); }
+            Stat { value: NetworkApi.http_result.latency_ms; caption: @tr("ms total"); }
+            Stat { value: NetworkApi.http_result.ttfb_ms; caption: @tr("ms first byte"); }
+            Stat { value: NetworkApi.http_result.size; caption: @tr("size"); }
+        }
+        if NetworkApi.http_result.final_url != "" : Notice { kind: 3; text: @tr("Redirected to {}", NetworkApi.http_result.final_url); }
+        if NetworkApi.http_result.truncated : Notice { kind: 2; text: @tr("Large response: only the beginning is shown."); }
+        if NetworkApi.http_result.status > 0 : Output {
+            label: NetworkApi.http_result.content_type != "" ? NetworkApi.http_result.content_type : @tr("Response body");
+            text: NetworkApi.http_result.body;
+            placeholder: @tr("Empty body");
+            text_size: 13px;
+        }
+        if NetworkApi.http_result.headers != "" : Output {
+            label: @tr("Response headers");
+            text: NetworkApi.http_result.headers;
+            text_size: 13px;
+        }
     }
 }

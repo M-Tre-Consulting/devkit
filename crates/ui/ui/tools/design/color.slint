@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { App, Card, ChipScroller, Chip, Field, Label, Mono, Notice, SectionTitle, Tap, Theme, ToolPage, ValueRows } from "../../components/kit.slint";
+import { App, Card, ChipScroller, Chip, Field, Label, Mono, Notice, SectionTitle, Tap, Theme, Pane, ToolPage, ValueRows } from "../../components/kit.slint";
 import { DesignApi, ColorResult } from "../../api/design.slint";
 
 export component ColorScreen inherits ToolPage {
@@ -20,52 +20,60 @@ export component ColorScreen inherits ToolPage {
     init => { root.update(); }
     prefill(text, mode) => { root.choose(text); }
 
-    Rectangle {
-        height: 148px;
-        border-radius: Theme.corner_large_increased;
-        background: root.result.preview;
-        border-width: 1px;
-        border-color: Theme.outline_variant;
-        Text {
-            text: root.result.hex;
-            color: root.result.on_preview;
-            font-family: Theme.mono;
-            font-size: 30px;
-            font-weight: 500;
-        }
-    }
-    Field {
-        label: @tr("Any color format");
-        placeholder: "#2C7A66, rgb(44, 122, 102), hsl(…)";
-        text <=> root.input;
-        edited => { root.update(); }
-    }
-    ChipScroller {
-        for preset in ["#2C7A66", "#B75F3E", "#E7B44A", "#3557B7", "#A03374", "#101916"] : Tap {
-            width: 52px;
-            height: 40px;
-            corner: 14px;
-            background: preset == "#2C7A66" ? #2C7A66 : preset == "#B75F3E" ? #B75F3E : preset == "#E7B44A" ? #E7B44A : preset == "#3557B7" ? #3557B7 : preset == "#A03374" ? #A03374 : #101916;
+    Pane {
+        row: 0;
+        col: 0;
+        Rectangle {
+            height: 148px;
+            border-radius: Theme.corner_large_increased;
+            background: root.result.preview;
             border-width: 1px;
             border-color: Theme.outline_variant;
-            name: preset;
-            clicked => { root.choose(preset); }
+            Text {
+                text: root.result.hex;
+                color: root.result.on_preview;
+                font-family: Theme.mono;
+                font-size: 30px;
+                font-weight: 500;
+            }
         }
-    }
-    if root.input != "" && root.result.error != "" : Notice { text: root.result.error; }
-    SectionTitle { text: @tr("Shades"); trailing: @tr("tap to use"); }
-    HorizontalLayout {
-        spacing: 4px;
-        for shade[i] in root.result.shades : Tap {
-            horizontal-stretch: 1;
-            height: 56px;
-            corner: 10px;
-            background: shade;
-            border-width: 1px;
-            border-color: Theme.outline_variant;
-            name: root.result.shade_names[i];
-            clicked => { root.choose(root.result.shade_names[i]); }
+        Field {
+            label: @tr("Any color format");
+            placeholder: "#2C7A66, rgb(44, 122, 102), hsl(…)";
+            text <=> root.input;
+            edited => { root.update(); }
         }
+        ChipScroller {
+            for preset in ["#2C7A66", "#B75F3E", "#E7B44A", "#3557B7", "#A03374", "#101916"] : Tap {
+                width: 52px;
+                height: 40px;
+                corner: 14px;
+                background: preset == "#2C7A66" ? #2C7A66 : preset == "#B75F3E" ? #B75F3E : preset == "#E7B44A" ? #E7B44A : preset == "#3557B7" ? #3557B7 : preset == "#A03374" ? #A03374 : #101916;
+                border-width: 1px;
+                border-color: Theme.outline_variant;
+                name: preset;
+                clicked => { root.choose(preset); }
+            }
+        }
+        if root.input != "" && root.result.error != "" : Notice { text: root.result.error; }
     }
-    ValueRows { rows: root.result.rows; }
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        SectionTitle { text: @tr("Shades"); trailing: @tr("tap to use"); }
+        HorizontalLayout {
+            spacing: 4px;
+            for shade[i] in root.result.shades : Tap {
+                horizontal-stretch: 1;
+                height: 56px;
+                corner: 10px;
+                background: shade;
+                border-width: 1px;
+                border-color: Theme.outline_variant;
+                name: root.result.shade_names[i];
+                clicked => { root.choose(root.result.shade_names[i]); }
+            }
+        }
+        ValueRows { rows: root.result.rows; }
+    }
 }

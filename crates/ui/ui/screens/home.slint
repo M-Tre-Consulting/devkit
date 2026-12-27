@@ -23,20 +23,36 @@ component SearchBar inherits Rectangle {
         font-size: 16px;
         vertical-alignment: center;
     }
-    input := TextInput {
+    // One line, scrolled so that the cursor stays in view.
+    view := Rectangle {
         x: 56px;
         width: parent.width - 56px - 56px;
         height: 100%;
-        text <=> App.query;
-        single-line: true;
-        font-family: Theme.font;
-        font-size: 16px;
-        color: Theme.on_surface;
-        selection-background-color: Theme.primary.with-alpha(35%);
-        selection-foreground-color: Theme.on_surface;
-        vertical-alignment: center;
-        edited => { App.search(self.text); }
-        accepted => { self.clear-focus(); }
+        clip: true;
+        input := TextInput {
+            property <length> scroll: 0px;
+            x: -self.scroll;
+            width: max(view.width, self.preferred-width + 2px);
+            height: 100%;
+            cursor-position-changed(pos) => {
+                if pos.x < self.scroll {
+                    self.scroll = max(0px, pos.x - 24px);
+                } else if pos.x > self.scroll + view.width - 4px {
+                    self.scroll = pos.x - view.width + 24px;
+                }
+            }
+            changed text => { if self.text == "" { self.scroll = 0px; } }
+            text <=> App.query;
+            single-line: true;
+            font-family: Theme.font;
+            font-size: 16px;
+            color: Theme.on_surface;
+            selection-background-color: Theme.primary.with-alpha(35%);
+            selection-foreground-color: Theme.on_surface;
+            vertical-alignment: center;
+            edited => { App.search(self.text); }
+            accepted => { self.clear-focus(); }
+        }
     }
     if App.query != "" : IconButton {
         x: parent.width - 52px;

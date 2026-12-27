@@ -3,18 +3,19 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use devkit_core::i18n::tr;
 use devkit_core::tools::design::{color, contrast, qrcode};
 use devkit_ui::{AppWindow, ColorResult, ContrastCheck, ContrastResult, DesignApi, QrResult, TotpCode};
 use slint::{Color, ComponentHandle, SharedString};
 
-use super::{model, row, rows};
+use super::{error, model, row, rows};
 
 pub fn bind(ui: &AppWindow) {
     let api = ui.global::<DesignApi>();
 
     api.on_color(|text| match color_result(&text) {
         Ok(result) => result,
-        Err(e) => ColorResult { error: e.to_string().into(), ..Default::default() },
+        Err(e) => ColorResult { error: error(e), ..Default::default() },
     });
 
     api.on_contrast(|foreground, background| {
@@ -22,8 +23,8 @@ pub fn bind(ui: &AppWindow) {
         match (parsed, contrast::calculate_ratio(&foreground, &background)) {
             ((Ok(fg), Ok(bg)), Ok(c)) => {
                 let check = |label: &str, requirement: &str, pass| ContrastCheck {
-                    label: label.into(),
-                    requirement: requirement.into(),
+                    label: tr(label).into(),
+                    requirement: tr(requirement).into(),
                     pass,
                 };
                 ContrastResult {
@@ -40,8 +41,8 @@ pub fn bind(ui: &AppWindow) {
                     error: "".into(),
                 }
             }
-            (_, Err(e)) => ContrastResult { error: e.to_string().into(), ..Default::default() },
-            ((Err(e), _) | (_, Err(e)), _) => ContrastResult { error: e.to_string().into(), ..Default::default() },
+            (_, Err(e)) => ContrastResult { error: error(e), ..Default::default() },
+            ((Err(e), _) | (_, Err(e)), _) => ContrastResult { error: error(e), ..Default::default() },
         }
     });
 
@@ -101,7 +102,7 @@ fn color_result(text: &str) -> Result<ColorResult, color::ColorError> {
 fn qr_result(result: Result<qrcode::QrResult, String>) -> QrResult {
     match result {
         Ok(qr) => QrResult { code: qr_image(&qr), payload: qr.payload.into(), error: "".into() },
-        Err(e) => QrResult { error: e.into(), ..Default::default() },
+        Err(e) => QrResult { error: error(e), ..Default::default() },
     }
 }
 

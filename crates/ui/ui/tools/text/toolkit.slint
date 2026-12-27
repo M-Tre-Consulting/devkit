@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { Button, ChipScroller, Chip, Editor, Segments, Stat, ToolPage, ValueRows } from "../../components/kit.slint";
+import { Button, ChipScroller, Chip, Editor, Segments, Stat, Pane, ToolPage, ValueRows } from "../../components/kit.slint";
 import { TextApi, TextStats } from "../../api/text.slint";
 import { Row } from "../../api/common.slint";
 
@@ -21,30 +21,38 @@ export component ToolkitScreen inherits ToolPage {
         root.update();
     }
 
-    Editor {
-        label: @tr("Text");
-        placeholder: @tr("Type or paste text");
-        text <=> root.input;
-        edited => { root.update(); }
+    Pane {
+        row: 0;
+        col: 0;
+        Editor {
+            label: @tr("Text");
+            placeholder: @tr("Type or paste text");
+            text <=> root.input;
+            edited => { root.update(); }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Stat { value: root.stats.characters; caption: @tr("characters"); }
+            Stat { value: root.stats.words; caption: @tr("words"); }
+            Stat { value: root.stats.lines; caption: @tr("lines"); }
+            Stat { value: root.stats.bytes; caption: @tr("bytes"); }
+        }
     }
-    HorizontalLayout {
-        spacing: 8px;
-        Stat { value: root.stats.characters; caption: @tr("characters"); }
-        Stat { value: root.stats.words; caption: @tr("words"); }
-        Stat { value: root.stats.lines; caption: @tr("lines"); }
-        Stat { value: root.stats.bytes; caption: @tr("bytes"); }
-    }
-    Segments { items: [@tr("Change case"), @tr("Edit lines")]; index <=> root.view; }
-    if root.view == 0 && root.input != "" : ValueRows { rows: root.cases; }
-    if root.view == 1 : VerticalLayout {
-        spacing: 8px;
-        for action[i] in [@tr("Sort A to Z"), @tr("Sort Z to A"), @tr("Remove duplicates"), @tr("Reverse order"), @tr("Trim spaces"), @tr("Remove empty lines"), @tr("Join into one line")] : Button {
-            text: action;
-            primary: false;
-            enabled: root.input != "";
-            clicked => {
-                root.input = TextApi.line_op(root.input, i);
-                root.update();
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        Segments { items: [@tr("Change case"), @tr("Edit lines")]; index <=> root.view; }
+        if root.view == 0 && root.input != "" : ValueRows { rows: root.cases; }
+        if root.view == 1 : VerticalLayout {
+            spacing: 8px;
+            for action[i] in [@tr("Sort A to Z"), @tr("Sort Z to A"), @tr("Remove duplicates"), @tr("Reverse order"), @tr("Trim spaces"), @tr("Remove empty lines"), @tr("Join into one line")] : Button {
+                text: action;
+                primary: false;
+                enabled: root.input != "";
+                clicked => {
+                    root.input = TextApi.line_op(root.input, i);
+                    root.update();
+                }
             }
         }
     }

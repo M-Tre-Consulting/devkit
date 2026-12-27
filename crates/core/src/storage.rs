@@ -66,6 +66,10 @@ fn pure_black_file() -> PathBuf {
     get_storage_dir().join("pure_black.txt")
 }
 
+fn language_file() -> PathBuf {
+    get_storage_dir().join("language.txt")
+}
+
 fn nav_pill_file() -> PathBuf {
     get_storage_dir().join("nav_pill.txt")
 }
@@ -265,6 +269,15 @@ pub fn save_pure_black(enabled: bool) {
     write_setting(&pure_black_file(), if enabled { "true" } else { "false" });
 }
 
+/// 0 = follow the system, 1 = English, 2 and up = `i18n::LANGUAGES`.
+pub fn load_language() -> i32 {
+    read_int(&language_file(), 0..=crate::i18n::LANGUAGES.len() as i32 + 1).unwrap_or(0)
+}
+
+pub fn save_language(language: i32) {
+    write_setting(&language_file(), &language.to_string());
+}
+
 /// Floating pill navigation instead of the full-width bar.
 pub fn load_nav_pill() -> bool {
     fs::read_to_string(nav_pill_file()).is_ok_and(|v| v.trim() == "true")
@@ -291,6 +304,7 @@ pub struct Backup {
     pub theme_mode: i32,
     pub pure_black: bool,
     pub nav_pill: bool,
+    pub language: i32,
     pub dynamic_color: bool,
     pub hash_algorithm: i32,
     pub uuid_version: i32,
@@ -305,6 +319,7 @@ impl Default for Backup {
             theme_mode: 0,
             pure_black: false,
             nav_pill: false,
+            language: 0,
             dynamic_color: false,
             hash_algorithm: 2,
             uuid_version: 1,
@@ -321,6 +336,7 @@ pub fn export_backup() -> String {
         theme_mode: load_theme_mode(),
         pure_black: load_pure_black(),
         nav_pill: load_nav_pill(),
+        language: load_language(),
         dynamic_color: load_dynamic_color(),
         hash_algorithm: load_default_hash_algorithm(),
         uuid_version: load_default_uuid_version(),
@@ -339,6 +355,7 @@ pub fn import_backup(text: &str) -> Result<(), String> {
     save_theme_mode(b.theme_mode);
     save_pure_black(b.pure_black);
     save_nav_pill(b.nav_pill);
+    save_language(b.language);
     save_dynamic_color(b.dynamic_color);
     save_default_hash_algorithm(b.hash_algorithm.clamp(0, 5));
     save_default_uuid_version(b.uuid_version.clamp(0, 2));

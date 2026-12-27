@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { Badge, Body, Button, Card, ChipScroller, Chip, Divider, Field, Heading, Icons, Label, Notice, Theme, ToolPage } from "../../components/kit.slint";
+import { Badge, Body, Button, Card, ChipScroller, Chip, Divider, Field, Heading, Icons, Label, Notice, Theme, Pane, ToolPage } from "../../components/kit.slint";
 import { DesignApi, ContrastResult } from "../../api/design.slint";
 
 export component ContrastScreen inherits ToolPage {
@@ -24,41 +24,49 @@ export component ContrastScreen inherits ToolPage {
         root.update();
     }
 
-    Rectangle {
-        border-radius: Theme.corner_large_increased;
-        background: root.result.background;
-        border-width: 1px;
-        border-color: Theme.outline_variant;
-        VerticalLayout {
-            padding: 20px;
-            spacing: 6px;
-            Text { text: root.result.ratio; font-family: Theme.mono; font-size: 38px; font-weight: 500; color: root.result.foreground; }
-            Text { text: @tr("Large text at 24 px"); font-family: Theme.font; font-size: 24px; font-weight: 700; color: root.result.foreground; wrap: word-wrap; }
-            Text { text: @tr("Body text at 15 px. Can you read this comfortably at arm's length?"); font-family: Theme.font; font-size: 15px; color: root.result.foreground; wrap: word-wrap; }
+    Pane {
+        row: 0;
+        col: 0;
+        Rectangle {
+            border-radius: Theme.corner_large_increased;
+            background: root.result.background;
+            border-width: 1px;
+            border-color: Theme.outline_variant;
+            VerticalLayout {
+                padding: 20px;
+                spacing: 6px;
+                Text { text: root.result.ratio; font-family: Theme.mono; font-size: 38px; font-weight: 500; color: root.result.foreground; }
+                Text { text: @tr("Large text at 24 px"); font-family: Theme.font; font-size: 24px; font-weight: 700; color: root.result.foreground; wrap: word-wrap; }
+                Text { text: @tr("Body text at 15 px. Can you read this comfortably at arm's length?"); font-family: Theme.font; font-size: 15px; color: root.result.foreground; wrap: word-wrap; }
+            }
         }
+        Field { label: @tr("Text color"); placeholder: "#FFFFFF"; text <=> root.foreground; edited => { root.update(); } }
+        Field { label: @tr("Background color"); placeholder: "#2C7A66"; text <=> root.background_text; edited => { root.update(); } }
+        if root.foreground != "" && root.background_text != "" && root.result.error != "" : Notice { text: root.result.error; }
+        Button { text: @tr("Swap colors"); icon: Icons.swap_vert; primary: false; clicked => { root.choose(root.background_text, root.foreground); } }
     }
-    Field { label: @tr("Text color"); placeholder: "#FFFFFF"; text <=> root.foreground; edited => { root.update(); } }
-    Field { label: @tr("Background color"); placeholder: "#2C7A66"; text <=> root.background_text; edited => { root.update(); } }
-    if root.foreground != "" && root.background_text != "" && root.result.error != "" : Notice { text: root.result.error; }
-    Button { text: @tr("Swap colors"); icon: Icons.swap_vert; primary: false; clicked => { root.choose(root.background_text, root.foreground); } }
-    Card {
-        VerticalLayout {
-            padding-top: 6px;
-            padding-bottom: 6px;
-            for check[i] in root.result.checks : HorizontalLayout {
-                padding: 11px;
-                padding-left: 16px;
-                padding-right: 16px;
-                spacing: 10px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 2px;
-                    Body { text: check.label; font-size: 15px; font-weight: 500; }
-                    Label { text: check.requirement; font-weight: 400; }
-                }
-                VerticalLayout {
-                    alignment: center;
-                    Badge { text: check.pass ? @tr("Pass") : @tr("Fail"); tint: check.pass ? Theme.success : Theme.error; }
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        Card {
+            VerticalLayout {
+                padding-top: 6px;
+                padding-bottom: 6px;
+                for check[i] in root.result.checks : HorizontalLayout {
+                    padding: 11px;
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Body { text: check.label; font-size: 15px; font-weight: 500; }
+                        Label { text: check.requirement; font-weight: 400; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Badge { text: check.pass ? @tr("Pass") : @tr("Fail"); tint: check.pass ? Theme.success : Theme.error; }
+                    }
                 }
             }
         }

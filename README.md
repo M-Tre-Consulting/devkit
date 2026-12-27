@@ -27,6 +27,12 @@ No accounts, no ads, no analytics. Most tools work entirely on the device; the n
 
 Copy something, tap **Smart Paste**, and DevKit recognizes it and offers the right tool, already filled in. It knows JWTs, cURL commands, URLs, IP addresses and CIDR blocks, timestamps, cron expressions, colors, JSON, YAML, Base64, UUIDs, numbers in any base, percent-encoded text, `otpauth://` links and domains. Typing or pasting into the search bar works too.
 
+## Shortcuts, languages and tablets
+
+- Touch and hold the DevKit icon to jump straight to one of your first four favorite tools.
+- DevKit speaks English and Italian. It follows the system language unless you pick one in Settings.
+- On tablets and other wide screens, tools show input and output side by side.
+
 ## Tools
 
 ### Network
@@ -130,7 +136,7 @@ cargo test --workspace            # all tests
 Releases are built and uploaded from a developer machine:
 
 ```bash
-scripts/release.sh v0.4.1
+scripts/release.sh v0.4.2
 ```
 
 ## Code structure
@@ -143,6 +149,7 @@ crates/
 │   └── src/
 │       ├── catalog.rs        The list of tools: ID, title, category, keywords
 │       ├── smart_detect.rs   What Smart Paste recognizes
+│       ├── i18n.rs           Translations of text that comes from Rust
 │       ├── storage.rs        Settings, favorites, recents, backup
 │       ├── theme.rs          Material color schemes
 │       ├── shapes.rs         Material shapes and the loading indicator
@@ -155,6 +162,8 @@ crates/
 │       ├── screens/          Home, lists, settings, about, welcome
 │       └── tools/{network,security,data,text,design}/
 └── platform/             Android services through JNI, with desktop stand-ins
+lang/                     Translations, one .po file per language
+res/                      Android resources: launcher icon, shortcut icons, app name
 src/                      The app: connects the crates
 ├── shell.rs                  Navigation, search, Smart Paste, settings
 ├── handlers/                 One file per category: calls engines, fills in the UI
@@ -166,14 +175,21 @@ src/                      The app: connects the crates
 1. Write the engine with its tests in `crates/core/src/tools/<category>/`.
 2. Add it to `TOOLS` in `crates/core/src/catalog.rs` with the next free ID. Never reuse or renumber IDs: they are stored on devices.
 3. Declare its callback in `crates/ui/ui/api/<category>.slint` and connect it in `src/handlers/<category>.rs`.
-4. Create the screen in `crates/ui/ui/tools/<category>/`, based on `ToolPage`, and list it in `ToolHost` in `crates/ui/ui/app.slint`.
-5. Give it an icon in `crates/ui/ui/theme/icons.slint`.
+4. Create the screen in `crates/ui/ui/tools/<category>/`, based on `ToolPage` with one `Pane` for input and one for output, and list it in `ToolHost` in `crates/ui/ui/app.slint`.
+5. Give it an icon in `crates/ui/ui/theme/icons.slint`, and the same icon as `res/drawable/shortcut_<ID>.xml` for the launcher shortcut.
+6. Write all text in English, as `@tr("...")` in Slint, and add the translations to the files in `lang/`.
+
+### Add a language
+
+1. Copy `lang/it/LC_MESSAGES/devkit-ui.po` to `lang/<code>/LC_MESSAGES/` and translate each `msgstr`. Keep every `{}`.
+2. Add the language to `LANGUAGES` in `crates/core/src/i18n.rs`, and its name to the language choice in `crates/ui/ui/screens/settings.slint`, in the same order.
+3. Run `cargo test -p devkit-core`, which checks the file.
 
 ## Roadmap
 
-- [ ] Two-pane layout on tablets, with input and output side by side
-- [ ] Launcher shortcuts for favorite tools
-- [ ] Translations
+- [x] Two-pane layout on tablets, with input and output side by side
+- [x] Launcher shortcuts for favorite tools
+- [x] Translations: English and Italian
 - [x] Export and import settings
 - [x] More text encodings
 

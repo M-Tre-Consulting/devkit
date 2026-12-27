@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { App, Badge, Button, Card, ChipRow, ChipScroller, Chip, Field, Icons, Label, Mono, Notice, Tap, Theme, Tone, ToolPage } from "../../components/kit.slint";
+import { App, Badge, Button, Card, ChipRow, ChipScroller, Chip, Field, Icons, Label, Mono, Notice, Tap, Theme, Tone, Pane, ToolPage } from "../../components/kit.slint";
 import { NetworkApi } from "../../api/network.slint";
 
 export component DnsScreen inherits ToolPage {
@@ -19,56 +19,64 @@ export component DnsScreen inherits ToolPage {
         }
     }
 
-    Field {
-        label: @tr("Domain or IP address");
-        placeholder: "example.com";
-        text <=> root.domain;
-        accepted => { root.lookup(); }
-    }
-    ChipRow {
-        items: [@tr("Common"), "A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA"];
-        index <=> root.type;
-    }
-    ChipScroller {
-        Chip { text: "Cloudflare"; selected: root.server == ""; clicked => { root.server = ""; } }
-        Chip { text: "Google"; selected: root.server == "8.8.8.8"; clicked => { root.server = "8.8.8.8"; } }
-        Chip { text: "Quad9"; selected: root.server == "9.9.9.9"; clicked => { root.server = "9.9.9.9"; } }
-        if NetworkApi.dns_server != "" : Chip {
-            text: @tr("This network ({})", NetworkApi.dns_server);
-            selected: root.server == NetworkApi.dns_server;
-            clicked => { root.server = NetworkApi.dns_server; }
+    Pane {
+        row: 0;
+        col: 0;
+        Field {
+            label: @tr("Domain or IP address");
+            placeholder: "example.com";
+            text <=> root.domain;
+            accepted => { root.lookup(); }
         }
-    }
-    Button {
-        text: NetworkApi.dns_busy ? @tr("Looking up…") : @tr("Look up");
-        icon: Icons.search;
-        busy: NetworkApi.dns_busy;
-        enabled: !NetworkApi.dns_busy && root.domain != "";
-        clicked => { root.lookup(); }
-    }
-    if NetworkApi.dns_result.error != "" : Notice { text: NetworkApi.dns_result.error; }
-    if NetworkApi.dns_result.summary != "" : Label {
-        text: NetworkApi.dns_result.summary;
-        horizontal-alignment: center;
-    }
-    for r in NetworkApi.dns_result.records : Card {
-        Tap {
-            width: 100%;
-            height: 100%;
-            corner: Theme.corner_large_increased;
-            name: r.kind + " " + r.value;
-            clicked => { App.copy(r.value); }
+        ChipRow {
+            items: [@tr("Common"), "A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "CAA"];
+            index <=> root.type;
         }
-        VerticalLayout {
-            padding: 14px;
-            spacing: 8px;
-            HorizontalLayout {
-                spacing: 8px;
-                Badge { text: r.kind; tint: Tone.of(0); }
-                Label { horizontal-stretch: 1; text: r.name; vertical-alignment: center; overflow: elide; }
-                Label { text: r.ttl; vertical-alignment: center; }
+        ChipScroller {
+            Chip { text: "Cloudflare"; selected: root.server == ""; clicked => { root.server = ""; } }
+            Chip { text: "Google"; selected: root.server == "8.8.8.8"; clicked => { root.server = "8.8.8.8"; } }
+            Chip { text: "Quad9"; selected: root.server == "9.9.9.9"; clicked => { root.server = "9.9.9.9"; } }
+            if NetworkApi.dns_server != "" : Chip {
+                text: @tr("This network ({})", NetworkApi.dns_server);
+                selected: root.server == NetworkApi.dns_server;
+                clicked => { root.server = NetworkApi.dns_server; }
             }
-            Mono { text: r.value; }
+        }
+        Button {
+            text: NetworkApi.dns_busy ? @tr("Looking up…") : @tr("Look up");
+            icon: Icons.search;
+            busy: NetworkApi.dns_busy;
+            enabled: !NetworkApi.dns_busy && root.domain != "";
+            clicked => { root.lookup(); }
+        }
+    }
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        if NetworkApi.dns_result.error != "" : Notice { text: NetworkApi.dns_result.error; }
+        if NetworkApi.dns_result.summary != "" : Label {
+            text: NetworkApi.dns_result.summary;
+            horizontal-alignment: center;
+        }
+        for r in NetworkApi.dns_result.records : Card {
+            Tap {
+                width: 100%;
+                height: 100%;
+                corner: Theme.corner_large_increased;
+                name: r.kind + " " + r.value;
+                clicked => { App.copy(r.value); }
+            }
+            VerticalLayout {
+                padding: 14px;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Badge { text: r.kind; tint: Tone.of(0); }
+                    Label { horizontal-stretch: 1; text: r.name; vertical-alignment: center; overflow: elide; }
+                    Label { text: r.ttl; vertical-alignment: center; }
+                }
+                Mono { text: r.value; }
+            }
         }
     }
 }

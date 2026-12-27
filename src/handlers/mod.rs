@@ -13,6 +13,7 @@ mod network;
 mod security;
 mod text;
 
+use devkit_core::i18n::{tr, tr_message};
 use devkit_ui::{AppWindow, Row, RowsResult, TextResult};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
@@ -43,8 +44,14 @@ fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(items))
 }
 
+/// A result with its label, which is translated.
 fn row(label: &str, value: impl Into<SharedString>) -> Row {
-    Row { label: label.into(), value: value.into() }
+    Row { label: tr(label).into(), value: value.into() }
+}
+
+/// An engine error in the user's language.
+fn error(e: impl ToString) -> SharedString {
+    tr_message(&e.to_string()).into()
 }
 
 /// Rows without the empty ones.
@@ -55,14 +62,14 @@ fn rows(list: Vec<Row>) -> ModelRc<Row> {
 fn rows_result<E: ToString>(result: Result<Vec<Row>, E>) -> RowsResult {
     match result {
         Ok(list) => RowsResult { rows: rows(list), error: SharedString::default() },
-        Err(e) => RowsResult { rows: ModelRc::default(), error: e.to_string().into() },
+        Err(e) => RowsResult { rows: ModelRc::default(), error: error(e) },
     }
 }
 
 fn text_result<E: ToString>(result: Result<String, E>) -> TextResult {
     match result {
         Ok(text) => TextResult { text: text.into(), error: SharedString::default() },
-        Err(e) => TextResult { text: SharedString::default(), error: e.to_string().into() },
+        Err(e) => TextResult { text: SharedString::default(), error: error(e) },
     }
 }
 

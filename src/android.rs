@@ -33,5 +33,8 @@ fn android_main(app: slint::android::AndroidApp) {
     ui.set_fallback_inset_top(status_bar);
     ui.set_fallback_inset_bottom(navigation_bar);
     platform::apply_refresh_rate_setting(storage::load_high_refresh_rate());
+    if let Some(tool) = platform::launch_tool() {
+        ui.global::<devkit_ui::App>().invoke_open_tool(tool);
+    }
     ui.run().expect("run event loop");
 }

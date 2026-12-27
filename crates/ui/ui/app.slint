@@ -175,8 +175,11 @@ export component AppWindow inherits Window {
     changed dark => { App.dark_changed(root.dark); }
     property <int> focus_key: App.focus_release + App.tab * 1000003 + (App.tool_open ? 500009 : 0) + (App.about_open ? 250007 : 0);
     changed focus_key => { keys.focus(); }
+    property <length> visible_bottom: root.height - (root.keyboard ? root.virtual-keyboard-size.height : root.bottom_inset);
+    changed visible_bottom => { App.visible_bottom = root.visible_bottom; App.show_caret(App.caret_y); }
     changed keyboard => { App.keyboard_open = root.keyboard; }
     init => {
+        App.visible_bottom = root.visible_bottom;
         App.inset_top = root.top_inset;
         App.inset_bottom = root.bottom_inset;
         App.dark_changed(root.dark);

@@ -5,6 +5,8 @@
 //!
 //! The IDs are persisted (recents / favorites), so never renumber existing entries.
 
+use crate::i18n::tr;
+
 /// Tool categories. The order is the order of the sections on Home.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Category {
@@ -101,8 +103,8 @@ pub fn search(query: &str) -> Vec<&'static ToolDef> {
     let mut scored: Vec<(i32, &'static ToolDef)> = TOOLS
         .iter()
         .filter_map(|t| {
-            let title = t.title.to_lowercase();
-            let hay = format!("{} {} {}", title, t.description.to_lowercase(), t.keywords);
+            let title = tr(t.title).to_lowercase();
+            let hay = format!("{title} {} {} {} {}", tr(t.description), t.title, t.description, t.keywords).to_lowercase();
             if !terms.iter().all(|term| hay.contains(term.as_str())) {
                 return None;
             }

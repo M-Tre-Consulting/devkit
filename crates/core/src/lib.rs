@@ -4,6 +4,7 @@
 //! DevKit core: everything that does not need a screen.
 
 pub mod catalog;
+pub mod i18n;
 pub mod navigation;
 pub mod smart_detect;
 pub mod shapes;

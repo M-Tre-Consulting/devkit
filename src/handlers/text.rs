@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
+use devkit_core::i18n::{tr, trf};
 use devkit_core::storage;
 use devkit_core::tools::text::{cron, diff, regex, text_tool, timestamp};
 use devkit_ui::{AppWindow, CronResult, DiffLine, DiffResult, RegexMatch, RegexResult, TextApi, TextStats};
 use slint::{ComponentHandle, SharedString};
 
-use super::{model, row, rows_result};
+use super::{error, model, row, rows_result};
 
 /// Lines of a diff and matches of a pattern shown on screen. More would only be scrolled past.
 const MAX_ITEMS: usize = 300;
@@ -56,19 +57,19 @@ pub fn bind(ui: &AppWindow) {
                         .into_iter()
                         .take(MAX_ITEMS)
                         .map(|m| RegexMatch {
-                            range: format!("{} to {}", m.start, m.end).into(),
+                            range: trf("{} to {}", &[&m.start, &m.end]).into(),
                             groups: (m.captures.iter().enumerate())
                                 .map(|(i, group)| format!("${} {group}", i + 1))
                                 .collect::<Vec<_>>()
                                 .join("\n")
                                 .into(),
-                            text: if m.text.is_empty() { "(empty match)".into() } else { m.text.into() },
+                            text: if m.text.is_empty() { tr("(empty match)").into() } else { m.text.into() },
                         })
                         .collect(),
                 ),
                 error: "".into(),
             },
-            Err(e) => RegexResult { error: e.to_string().into(), ..Default::default() },
+            Err(e) => RegexResult { error: error(e), ..Default::default() },
         }
     });
 
@@ -79,7 +80,7 @@ pub fn bind(ui: &AppWindow) {
                 runs: model(c.next_run_times.into_iter().map(SharedString::from).collect()),
                 error: "".into(),
             },
-            Err(e) => CronResult { error: e.to_string().into(), ..Default::default() },
+            Err(e) => CronResult { error: error(e), ..Default::default() },
         }
     });
 

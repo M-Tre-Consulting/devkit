@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { App, Body, Button, Card, Field, Icons, Label, Notice, Segments, Theme, Tone, ToolPage, ValueRows } from "../../components/kit.slint";
+import { App, Body, Button, Card, Field, Icons, Label, Notice, Segments, Theme, Tone, Pane, ToolPage, ValueRows } from "../../components/kit.slint";
 import { TextApi } from "../../api/text.slint";
 import { RowsResult } from "../../api/common.slint";
 
@@ -22,45 +22,52 @@ export component TimestampScreen inherits ToolPage {
         root.update();
     }
 
-    Timer {
-        interval: 1s;
-        running: App.tool_open;
-        triggered => { root.clock = TextApi.now(); }
-    }
-
-    Card {
-        HorizontalLayout {
-            padding: 16px;
-            padding-right: 10px;
-            spacing: 10px;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                alignment: center;
-                spacing: 2px;
-                Label { text: @tr("Unix time now"); }
-                Text { text: root.clock; font-family: Theme.mono; font-size: 24px; font-weight: 500; color: Tone.of(3); }
-            }
-            Button {
-                text: @tr("Use now");
-                primary: false;
-                clicked => {
-                    root.input = root.clock;
-                    root.update();
+    Pane {
+        row: 0;
+        col: 0;
+        Timer {
+            interval: 1s;
+            running: App.tool_open;
+            triggered => { root.clock = TextApi.now(); }
+        }
+        Card {
+            HorizontalLayout {
+                padding: 16px;
+                padding-right: 10px;
+                spacing: 10px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Label { text: @tr("Unix time now"); }
+                    Text { text: root.clock; font-family: Theme.mono; font-size: 24px; font-weight: 500; color: Tone.of(3); }
+                }
+                Button {
+                    text: @tr("Use now");
+                    primary: false;
+                    clicked => {
+                        root.input = root.clock;
+                        root.update();
+                    }
                 }
             }
         }
+        Field {
+            label: @tr("Epoch or date");
+            placeholder: "1700000000, 2026-01-31T12:00:00Z";
+            text <=> root.input;
+            edited => { root.update(); }
+        }
+        Segments {
+            items: ["UTC", @tr("Local time")];
+            index <=> root.zone;
+            changed => { root.update(); }
+        }
+        if root.result.error != "" : Notice { text: root.result.error; }
     }
-    Field {
-        label: @tr("Epoch or date");
-        placeholder: "1700000000, 2026-01-31T12:00:00Z";
-        text <=> root.input;
-        edited => { root.update(); }
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        if root.result.rows.length > 0 : ValueRows { rows: root.result.rows; highlight: 0; }
     }
-    Segments {
-        items: ["UTC", @tr("Local time")];
-        index <=> root.zone;
-        changed => { root.update(); }
-    }
-    if root.result.error != "" : Notice { text: root.result.error; }
-    if root.result.rows.length > 0 : ValueRows { rows: root.result.rows; highlight: 0; }
 }

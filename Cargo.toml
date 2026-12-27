@@ -2,7 +2,7 @@
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.4.2"
 edition = "2021"
 license = "Apache-2.0"
 
@@ -63,7 +63,7 @@ round_icon = "@mipmap/ic_launcher_round"
 extract_native_libs = true
 
 [package.metadata.android.application.activity]
-window_soft_input_mode = "adjustResize"
+window_soft_input_mode = "stateHidden|adjustResize"
 # Slint handles these itself; without them Android restarts the app, for example when the
 # system switches between light and dark.
 config_changes = "orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|layoutDirection|locale"

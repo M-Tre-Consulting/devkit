@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 M-Tre Consulting
 
-import { Badge, Editor, EmptyState, Icons, Label, Notice, Output, Stat, Theme, ToolPage, ValueRow, Card } from "../../components/kit.slint";
+import { Badge, Editor, EmptyState, Icons, Label, Notice, Output, Stat, Theme, Pane, ToolPage, ValueRow, Card } from "../../components/kit.slint";
 import { SecurityApi, JwtResult } from "../../api/security.slint";
 
 export component JwtScreen inherits ToolPage {
@@ -14,23 +14,31 @@ export component JwtScreen inherits ToolPage {
         root.update();
     }
 
-    Editor {
-        label: @tr("Token");
-        placeholder: "eyJhbGciOi…";
-        text <=> root.token;
-        edited => { root.update(); }
+    Pane {
+        row: 0;
+        col: 0;
+        Editor {
+            label: @tr("Token");
+            placeholder: "eyJhbGciOi…";
+            text <=> root.token;
+            edited => { root.update(); }
+        }
     }
-    if root.token == "" : EmptyState {
-        icon: Icons.key;
-        title: @tr("Paste a JWT");
-        text: @tr("It is decoded on this device and never leaves it. The signature is shown but not verified.");
+    Pane {
+        row: root.wide ? 0 : 1;
+        col: root.wide ? 1 : 0;
+        if root.token == "" : EmptyState {
+            icon: Icons.key;
+            title: @tr("Paste a JWT");
+            text: @tr("It is decoded on this device and never leaves it. The signature is shown but not verified.");
+        }
+        if root.result.error != "" : Notice { text: root.result.error; }
+        if root.result.header != "" : Notice {
+            kind: root.result.status == 1 ? 1 : root.result.status == 2 ? 0 : 3;
+            text: root.result.expires != "" ? root.result.status_text + ", " + root.result.expires : root.result.status_text;
+        }
+        if root.result.header != "" : Output { label: @tr("Payload"); text: root.result.payload; }
+        if root.result.header != "" : Output { label: @tr("Header, {}", root.result.algorithm); text: root.result.header; }
+        if root.result.header != "" : Output { label: @tr("Signature, not verified"); text: root.result.signature; }
     }
-    if root.result.error != "" : Notice { text: root.result.error; }
-    if root.result.header != "" : Notice {
-        kind: root.result.status == 1 ? 1 : root.result.status == 2 ? 0 : 3;
-        text: root.result.expires != "" ? root.result.status_text + ", " + root.result.expires : root.result.status_text;
-    }
-    if root.result.header != "" : Output { label: @tr("Payload"); text: root.result.payload; }
-    if root.result.header != "" : Output { label: @tr("Header, {}", root.result.algorithm); text: root.result.header; }
-    if root.result.header != "" : Output { label: @tr("Signature, not verified"); text: root.result.signature; }
 }

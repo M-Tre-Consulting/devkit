@@ -76,11 +76,19 @@ export component SettingsScreen inherits PageScroll {
             toggled(on) => { App.set_dynamic_color(on); }
         }
         ToggleRow {
-            last: true; text: @tr("Pill navigation");
+            text: @tr("Pill navigation");
             detail: @tr("A floating pill instead of the bottom bar");
             icon: Icons.nav_pill;
             checked: App.nav_pill;
             toggled(on) => { App.nav_pill = on; App.set_nav_pill(on); }
+        }
+        Choice {
+            last: true; text: @tr("Language");
+            Segments {
+                items: [@tr("System"), "English", "Italiano"];
+                index <=> App.language;
+                changed(i) => { App.set_language(i); }
+            }
         }
     }
 

@@ -2,10 +2,10 @@
 // Copyright 2026 M-Tre Consulting
 
 use devkit_core::tools::data::{base64, encoder, formatter, gzip, json_yaml, number_base, url_tool};
-use devkit_ui::{AppWindow, DataApi, GzipResult, NumberResult, UrlResult};
+use devkit_ui::{AppWindow, DataApi, GzipResult, NumberResult, Row, UrlResult};
 use slint::ComponentHandle;
 
-use super::{model, row, rows, text_result};
+use super::{error, model, row, rows, text_result};
 
 pub fn bind(ui: &AppWindow) {
     let api = ui.global::<DataApi>();
@@ -43,7 +43,7 @@ pub fn bind(ui: &AppWindow) {
                 },
                 error: "".into(),
             },
-            Err(e) => GzipResult { error: e.to_string().into(), ..Default::default() },
+            Err(e) => GzipResult { error: error(e), ..Default::default() },
         }
     });
 
@@ -73,7 +73,7 @@ pub fn bind(ui: &AppWindow) {
             bits: model(n.bits),
             error: "".into(),
         },
-        Err(e) => NumberResult { error: e.into(), ..Default::default() },
+        Err(e) => NumberResult { error: error(e), ..Default::default() },
     });
     api.on_number_toggle_bit(|text, base, width, bit| {
         number_base::toggle_bit(&text, base as u32, width as u32, bit as u32).map_or(text, Into::into)
@@ -90,9 +90,9 @@ pub fn bind(ui: &AppWindow) {
                 row("Path", u.path),
                 row("Fragment", u.fragment),
             ]),
-            params: model(u.params.into_iter().map(|(k, v)| row(&k, v)).collect()),
+            params: model(u.params.into_iter().map(|(k, v)| Row { label: k.into(), value: v.into() }).collect()),
             error: "".into(),
         },
-        Err(e) => UrlResult { error: e.into(), ..Default::default() },
+        Err(e) => UrlResult { error: error(e), ..Default::default() },
     });
 }

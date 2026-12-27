@@ -248,8 +248,10 @@ mod imp {
     pub fn configure_window_soft_input_mode() {
         with_activity(|env, act| {
             let window = env.call_method(act, "getWindow", "()Landroid/view/Window;", &[])?.l()?;
-            // WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE = 0x10
-            env.call_method(&window, "setSoftInputMode", "(I)V", &[16i32.into()])?;
+            // STATE_HIDDEN: without it, large screens open the keyboard as soon as the app starts.
+            const STATE_HIDDEN: i32 = 0x02;
+            const ADJUST_RESIZE: i32 = 0x10;
+            env.call_method(&window, "setSoftInputMode", "(I)V", &[(STATE_HIDDEN | ADJUST_RESIZE).into()])?;
             Ok(())
         });
     }
@@ -280,6 +282,110 @@ mod imp {
             })
             .unwrap_or(false)
         })
+    }
+
+    /// Two-letter code of the system language, such as "it".
+    pub fn system_language() -> String {
+        with_activity(|env, _| {
+            let locale = env.call_static_method("java/util/Locale", "getDefault", "()Ljava/util/Locale;", &[])?.l()?;
+            let code = env.call_method(&locale, "getLanguage", "()Ljava/lang/String;", &[])?.l()?;
+            get_string(env, code)
+        })
+        .flatten()
+        .unwrap_or_default()
+    }
+
+    const EXTRA_TOOL: &str = "tool";
+
+    /// The tool whose launcher shortcut started the app.
+    pub fn launch_tool() -> Option<i32> {
+        with_activity(|env, act| {
+            let intent = env.call_method(act, "getIntent", "()Landroid/content/Intent;", &[])?.l()?;
+            if intent.is_null() {
+                return Ok(0);
+            }
+            // Reopened from the list of recent apps: the shortcut was used earlier.
+            const LAUNCHED_FROM_HISTORY: i32 = 0x0010_0000;
+            if env.call_method(&intent, "getFlags", "()I", &[])?.i()? & LAUNCHED_FROM_HISTORY != 0 {
+                return Ok(0);
+            }
+            let key = env.new_string(EXTRA_TOOL)?;
+            env.call_method(&intent, "getIntExtra", "(Ljava/lang/String;I)I", &[(&key).into(), 0i32.into()])?.i()
+        })
+        .filter(|id| *id > 0)
+    }
+
+    /// Replace the launcher shortcuts with these tools. Icons are `res/drawable/shortcut_<id>`.
+    pub fn set_shortcuts(tools: &[(i32, String)]) {
+        with_activity(|env, act| {
+            let name = env.new_string("shortcut")?;
+            let manager = env
+                .call_method(act, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;", &[(&name).into()])?
+                .l()?;
+            if manager.is_null() {
+                return Ok(());
+            }
+            let list = env.new_object("java/util/ArrayList", "()V", &[])?;
+            for (id, title) in tools {
+                env.with_local_frame(24, |env| add_shortcut(env, act, &list, *id, title))?;
+            }
+            env.call_method(&manager, "setDynamicShortcuts", "(Ljava/util/List;)Z", &[(&list).into()])?;
+            Ok(())
+        });
+    }
+
+    fn add_shortcut(env: &mut JNIEnv, act: &JObject, list: &JObject, id: i32, title: &str) -> jni::errors::Result<()> {
+        // Starting the task afresh is what delivers the tool: NativeActivity ignores new intents.
+        const NEW_TASK_CLEAR_TASK: i32 = 0x1000_0000 | 0x0000_8000;
+        let action = env.new_string("android.intent.action.VIEW")?;
+        let intent = env.new_object("android/content/Intent", "(Ljava/lang/String;)V", &[(&action).into()])?;
+        let class = env.get_object_class(act)?;
+        env.call_method(
+            &intent,
+            "setClass",
+            "(Landroid/content/Context;Ljava/lang/Class;)Landroid/content/Intent;",
+            &[act.into(), (&class).into()],
+        )?;
+        env.call_method(&intent, "setFlags", "(I)Landroid/content/Intent;", &[NEW_TASK_CLEAR_TASK.into()])?;
+        let key = env.new_string(EXTRA_TOOL)?;
+        env.call_method(&intent, "putExtra", "(Ljava/lang/String;I)Landroid/content/Intent;", &[(&key).into(), id.into()])?;
+
+        let shortcut_id = env.new_string(format!("tool-{id}"))?;
+        let builder = env.new_object(
+            "android/content/pm/ShortcutInfo$Builder",
+            "(Landroid/content/Context;Ljava/lang/String;)V",
+            &[act.into(), (&shortcut_id).into()],
+        )?;
+        let label = env.new_string(title)?;
+        const BUILDER: &str = "Landroid/content/pm/ShortcutInfo$Builder;";
+        env.call_method(&builder, "setShortLabel", format!("(Ljava/lang/CharSequence;){BUILDER}"), &[(&label).into()])?;
+        env.call_method(&builder, "setIntent", format!("(Landroid/content/Intent;){BUILDER}"), &[(&intent).into()])?;
+
+        let res = env.call_method(act, "getResources", "()Landroid/content/res/Resources;", &[])?.l()?;
+        let package = env.call_method(act, "getPackageName", "()Ljava/lang/String;", &[])?.l()?;
+        let (icon_name, icon_type) = (env.new_string(format!("shortcut_{id}"))?, env.new_string("drawable")?);
+        let icon_id = env
+            .call_method(
+                &res,
+                "getIdentifier",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I",
+                &[(&icon_name).into(), (&icon_type).into(), (&package).into()],
+            )?
+            .i()?;
+        if icon_id != 0 {
+            let icon = env
+                .call_static_method(
+                    "android/graphics/drawable/Icon",
+                    "createWithResource",
+                    "(Landroid/content/Context;I)Landroid/graphics/drawable/Icon;",
+                    &[act.into(), icon_id.into()],
+                )?
+                .l()?;
+            env.call_method(&builder, "setIcon", format!("(Landroid/graphics/drawable/Icon;){BUILDER}"), &[(&icon).into()])?;
+        }
+        let info = env.call_method(&builder, "build", "()Landroid/content/pm/ShortcutInfo;", &[])?.l()?;
+        env.call_method(list, "add", "(Ljava/lang/Object;)Z", &[(&info).into()])?;
+        Ok(())
     }
 
     pub fn system_accent() -> Option<(u8, u8, u8)> {
@@ -599,7 +705,7 @@ mod imp {
 pub use imp::{
     apply_refresh_rate_setting, configure_window_soft_input_mode, copy_to_clipboard,
     get_android_id, system_accent, haptic_tap, init, has_adreno_gpu, query_navigation_bar_inset,
-    query_network_info, query_status_bar_inset, read_clipboard, set_dark_status_icons, system_confirms_copy, with_activity,
+    query_network_info, query_status_bar_inset, launch_tool, read_clipboard, set_shortcuts, system_language, set_dark_status_icons, system_confirms_copy, with_activity,
 };
 
 // ---------------------------------------------------------------------------
@@ -617,6 +723,10 @@ mod desktop {
     pub fn system_accent() -> Option<(u8, u8, u8)> {
         None
     }
+    pub fn system_language() -> String {
+        std::env::var("LANG").unwrap_or_default().chars().take(2).collect()
+    }
+    pub fn set_shortcuts(_tools: &[(i32, String)]) {}
     pub fn apply_refresh_rate_setting(_enabled: bool) {}
     pub fn has_adreno_gpu() -> bool {
         false
