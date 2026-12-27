@@ -16,50 +16,49 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
-            Section("Appearance") {
-                MenuRow(title: "Theme", options: ["System", "Light", "Dark"], selection: $model.preferences.theme)
-            }
-            Section {
-                MenuRow(title: "Hash algorithm", options: hashNames, selection: $model.preferences.hashAlgorithm)
-                MenuRow(title: "UUID version", options: uuidNames, selection: $model.preferences.uuidVersion)
-                MenuRow(
-                    title: "First timestamp format",
-                    options: ["ISO 8601", "RFC 3339", "RFC 2822", "Unix seconds", "Unix milliseconds"],
-                    selection: $model.preferences.timestampFormat
-                )
-            } header: {
-                Text("Defaults")
-            } footer: {
-                Text("What the tools start with.")
-            }
-            Section {
-                ShareLink(item: BackupFile(), preview: SharePreview("DevKit backup")) {
-                    Label("Export settings", systemImage: "square.and.arrow.up")
+            Group {
+                Section("Appearance") {
+                    MenuRow(title: "Theme", options: ["System", "Light", "Dark"], selection: $model.preferences.theme)
                 }
-                Button("Import from a file", systemImage: "folder") { importing = true }
-                HStack {
-                    Label("Import from the clipboard", systemImage: "clipboard")
-                    Spacer()
-                    PasteButton(payloadType: String.self) { items in
-                        let text = items.first ?? ""
-                        Task { @MainActor in restore(text) }
+                Section {
+                    MenuRow(title: "Hash algorithm", options: hashNames, selection: $model.preferences.hashAlgorithm)
+                    MenuRow(title: "UUID version", options: uuidNames, selection: $model.preferences.uuidVersion)
+                    MenuRow(
+                        title: "First timestamp format",
+                        options: ["ISO 8601", "RFC 3339", "RFC 2822", "Unix seconds", "Unix milliseconds"],
+                        selection: $model.preferences.timestampFormat
+                    )
+                } header: {
+                    Text("Defaults")
+                } footer: {
+                    Text("What the tools start with.")
+                }
+                Section {
+                    ShareLink(item: BackupFile(), preview: SharePreview("DevKit backup")) {
+                        Label("Export settings", systemImage: "square.and.arrow.up")
                     }
-                    .labelStyle(.iconOnly)
-                    .buttonBorderShape(.capsule)
+                    Button("Import from a file", systemImage: "folder") { importing = true }
+                    HStack {
+                        Label("Import from the clipboard", systemImage: "clipboard")
+                        Spacer()
+                        PasteIcon { restore($0) }
+                    }
+                } header: {
+                    Text("Your data")
+                } footer: {
+                    Text("Settings and favorites, in the same format as DevKit for Android.")
                 }
-            } header: {
-                Text("Your data")
-            } footer: {
-                Text("Settings and favorites, in the same format as DevKit for Android.")
-            }
-            Section {
-                Button("Permissions in iOS Settings", systemImage: "network") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                Section {
+                    Button("Permissions in iOS Settings", systemImage: "network") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    Button("Show the introduction", systemImage: "sparkles") { model.preferences.welcomeSeen = false }
+                    NavigationLink { AboutView() } label: { Label("About DevKit", systemImage: "info.circle") }
                 }
-                Button("Show the introduction", systemImage: "sparkles") { model.preferences.welcomeSeen = false }
-                NavigationLink { AboutView() } label: { Label("About DevKit", systemImage: "info.circle") }
             }
+            .listRowBackground(Color(.cell))
         }
+        .canvas()
         .navigationTitle("Settings")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText]) { picked in
             guard case .success(let url) = picked else { return }
@@ -92,32 +91,36 @@ struct AboutView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack(spacing: 10) {
-                    AppGlyph(size: 88)
-                    Text("DevKit").font(.title.bold())
-                    Text("Version \(version)").font(.subheadline).foregroundStyle(.secondary)
-                    Text("A pocket workbench for developers, made by M-Tre Consulting.")
-                        .font(.subheadline)
-                        .multilineTextAlignment(.center)
+            Group {
+                Section {
+                    VStack(spacing: 10) {
+                        AppGlyph(size: 88)
+                        Text("DevKit").font(.title.bold())
+                        Text("Version \(version)").font(.subheadline).foregroundStyle(.secondary)
+                        Text("A pocket workbench for developers, made by M-Tre Consulting.")
+                            .font(.subheadline)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                 }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
+                Section("Privacy") {
+                    Text("No accounts, ads or analytics. Only the network tools connect anywhere, and only to the host you enter or the DNS server you choose. Everything else stays on this iPhone.")
+                    Link("Privacy policy", destination: URL(string: "https://mtre-consulting.it/privacy/devkit")!)
+                }
+                Section("Open source") {
+                    Text("The engines are written in Rust and shared with DevKit for Android. The interface is native SwiftUI.")
+                    Link("Source code", destination: URL(string: "https://github.com/M-Tre-Consulting/devkit")!)
+                }
+                Section("Licenses") {
+                    Text("DevKit is licensed under the Apache License 2.0. The passphrase word list is the English list of BIP-39, MIT License. The Rust libraries are listed in the source code.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            Section("Privacy") {
-                Text("No accounts, ads or analytics. Only the network tools connect anywhere, and only to the host you enter or the DNS server you choose. Everything else stays on this iPhone.")
-                Link("Privacy policy", destination: URL(string: "https://mtre-consulting.it/privacy/devkit")!)
-            }
-            Section("Open source") {
-                Text("The engines are written in Rust and shared with DevKit for Android. The interface is native SwiftUI.")
-                Link("Source code", destination: URL(string: "https://github.com/M-Tre-Consulting/devkit")!)
-            }
-            Section("Licenses") {
-                Text("DevKit is licensed under the Apache License 2.0. The passphrase word list is the English list of BIP-39, MIT License. The Rust libraries are listed in the source code.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
+            .listRowBackground(Color(.cell))
         }
+        .canvas()
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
     }

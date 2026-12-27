@@ -131,12 +131,7 @@ struct HttpTool: View {
             HStack {
                 Label("Import a cURL command", systemImage: "square.and.arrow.down")
                 Spacer()
-                PasteButton(payloadType: String.self) { items in
-                    let command = items.first ?? ""
-                    Task { @MainActor in load(command) }
-                }
-                .labelStyle(.iconOnly)
-                .buttonBorderShape(.capsule)
+                PasteIcon { load($0) }
             }
             Button("Copy as cURL", systemImage: "terminal") { model.copy(exportCurl(request: request)) }
                 .accessibilityIdentifier("copy-curl")

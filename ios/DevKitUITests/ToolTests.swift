@@ -171,7 +171,8 @@ final class TappingTests: DevKitTestCase {
         sleep(1)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(element("favorite-17").waitForExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["Recent"].exists)
+        XCTAssertTrue(element("card-21").exists)
+        keep("home-used")
     }
 
     func testSmartPaste() {
@@ -184,6 +185,26 @@ final class TappingTests: DevKitTestCase {
         row.tap()
         XCTAssertTrue(app.staticTexts["POST"].waitForExistence(timeout: 3) || app.buttons["Method, POST"].exists)
         keep("curl-imported")
+    }
+
+    func testPasteIntoAField() {
+        UIPasteboard.general.string = "  10.1.2.3/16\n"
+        open(tool: 1)
+        app.buttons["Paste"].firstMatch.tap()
+        expect("value-Network", contains: "10.1.0.0/16", wait: 5)
+        keep("pasted")
+    }
+
+    /// The paste control has come up empty or without a size before.
+    func testPasteIsOnEveryField() {
+        UIPasteboard.general.string = "10.1.2.3/16"
+        for tool in [17, 3, 2, 14, 7, 1, 12] {
+            open(tool: tool)
+            let paste = app.buttons["Paste"].firstMatch
+            XCTAssertTrue(paste.waitForExistence(timeout: 3), "tool \(tool)")
+            XCTAssertTrue(paste.isHittable, "tool \(tool)")
+            XCTAssertGreaterThanOrEqual(paste.frame.height, 30, "tool \(tool)")
+        }
     }
 
     func testSearchRecognizesData() {

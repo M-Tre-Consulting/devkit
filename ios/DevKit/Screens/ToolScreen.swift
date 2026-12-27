@@ -9,7 +9,8 @@ struct ToolScreen: View {
     var route: Route
 
     var body: some View {
-        Form { content }
+        Form { Group { content }.listRowBackground(Color(.cell)) }
+            .canvas()
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(model.tool(route.tool)?.title ?? "")

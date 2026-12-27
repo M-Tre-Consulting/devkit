@@ -28,17 +28,21 @@ struct SearchView: View {
 
     private func results(_ suggestions: [Suggestion], _ tools: [Tool], _ words: String) -> some View {
         List {
-            if !suggestions.isEmpty {
-                Section("Recognized") {
-                    ForEach(suggestions, id: \.tool.id) { SuggestionRow(suggestion: $0) }
+            Group {
+                if !suggestions.isEmpty {
+                    Section("Recognized") {
+                        ForEach(suggestions, id: \.tool.id) { SuggestionRow(suggestion: $0) }
+                    }
+                }
+                if !tools.isEmpty {
+                    Section(words.isEmpty ? "All tools" : "Tools") {
+                        ForEach(tools) { ToolRow(tool: $0) }
+                    }
                 }
             }
-            if !tools.isEmpty {
-                Section(words.isEmpty ? "All tools" : "Tools") {
-                    ForEach(tools) { ToolRow(tool: $0) }
-                }
-            }
+            .listRowBackground(Color(.cell))
         }
+        .canvas()
         .overlay {
             if suggestions.isEmpty, tools.isEmpty { ContentUnavailableView.search(text: words) }
         }

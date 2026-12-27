@@ -19,6 +19,66 @@ struct ToolIcon: View {
     }
 }
 
+/// The system paste control, which reads the clipboard without a permission prompt, in softer
+/// colors than SwiftUI's `PasteButton` allows: there is one on every field.
+struct PasteIcon: UIViewRepresentable {
+    var action: (String) -> Void
+
+    func makeUIView(context: Context) -> Target {
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = .iconOnly
+        configuration.cornerStyle = .capsule
+        configuration.baseBackgroundColor = UIColor(resource: .pasteBackground)
+        configuration.baseForegroundColor = UIColor(resource: .pasteForeground)
+        return Target(control: UIPasteControl(configuration: configuration))
+    }
+
+    func updateUIView(_ view: Target, context: Context) { view.action = action }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: Target, context: Context) -> CGSize? {
+        // Smaller than its own size, the control turns into an empty box that does nothing. It
+        // does not always know that size yet, hence the minimum.
+        let own = uiView.control.intrinsicContentSize
+        return CGSize(width: max(own.width, 44), height: max(own.height, 38))
+    }
+
+    final class Target: UIView {
+        var action: (String) -> Void = { _ in }
+        let control: UIPasteControl
+
+        init(control: UIPasteControl) {
+            self.control = control
+            super.init(frame: CGRect(x: 0, y: 0, width: 44, height: 38))
+            pasteConfiguration = UIPasteConfiguration(forAccepting: NSString.self)
+            control.target = self
+            addSubview(control)
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            control.frame = bounds
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func paste(itemProviders: [NSItemProvider]) {
+            guard let item = itemProviders.first(where: { $0.canLoadObject(ofClass: String.self) }) else { return }
+            _ = item.loadObject(ofClass: String.self) { [weak self] text, _ in
+                guard let text else { return }
+                Task { @MainActor in self?.action(text) }
+            }
+        }
+    }
+}
+
+extension View {
+    /// The faint brand green behind lists.
+    func canvas() -> some View {
+        scrollContentBackground(.hidden).background(Color(.launchBackground), ignoresSafeAreaEdges: .all)
+    }
+}
+
 /// Alternatives that fit side by side.
 struct Segments: View {
     var title: String
@@ -104,15 +164,9 @@ struct InputSection<Extra: View>: View {
                             .foregroundStyle(.tertiary)
                             .accessibilityIdentifier("clear-\(title)")
                     }
-                    PasteButton(payloadType: String.self) { items in
-                        guard let first = items.first else { return }
-                        Task { @MainActor in
-                            text = lines.upperBound == 1 ? first.trimmingCharacters(in: .whitespacesAndNewlines) : first
-                        }
+                    PasteIcon { pasted in
+                        text = lines.upperBound == 1 ? pasted.trimmingCharacters(in: .whitespacesAndNewlines) : pasted
                     }
-                    .labelStyle(.iconOnly)
-                    .buttonBorderShape(.capsule)
-                    .controlSize(.mini)
                 }
             }
             extra

@@ -12,14 +12,15 @@ struct HomeView: View {
     var body: some View {
         List {
             smartPaste
-            if !model.favorites.isEmpty { favorites }
-            if !model.recents.isEmpty { recents }
+            shelf
             ForEach(ToolCategory.allCases) { category in
                 Section(category.title) {
                     ForEach(model.tools.filter { $0.kind == category }) { ToolRow(tool: $0) }
                 }
+                .listRowBackground(Color(.cell))
             }
         }
+        .canvas()
         .navigationTitle("DevKit")
         .sheet(isPresented: $editingFavorites) { FavoritesEditor() }
         .animation(.snappy, value: pasted)
@@ -50,14 +51,16 @@ struct HomeView: View {
             .listRowBackground(
                 LinearGradient(colors: [Color(rgb: 0x2F8F76), Color(rgb: 0x1C5A4B)], startPoint: .topLeading, endPoint: .bottomTrailing)
             )
-            ForEach(pasted, id: \.tool.id) { SuggestionRow(suggestion: $0) }
-            if !pasted.isEmpty {
-                Button("Clear") { pasted = [] }
+            Group {
+                ForEach(pasted, id: \.tool.id) { SuggestionRow(suggestion: $0) }
+                if !pasted.isEmpty { Button("Clear") { pasted = [] } }
             }
+            .listRowBackground(Color(.cell))
             if nothingFound {
                 Text("Nothing recognized. Pick a tool below and paste it there.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .listRowBackground(Color(.cell))
             }
         }
     }
@@ -68,73 +71,80 @@ struct HomeView: View {
         (found.first?.score ?? 0) >= 70 ? found.filter { $0.score >= 40 } : found
     }
 
-    private var favorites: some View {
-        Section {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
-                ForEach(model.favorites.compactMap(model.tool)) { tool in
-                    Button { model.path.append(Route(tool: tool.id)) } label: { FavoriteTile(tool: tool) }
-                        .buttonStyle(.plain)
-                        .contextMenu { FavoriteButton(tool: tool.id) }
-                        .accessibilityIdentifier("favorite-\(tool.id)")
-                }
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-        } header: {
-            HStack {
-                Text("Favorites")
-                Spacer()
-                Button("Edit") { editingFavorites = true }.font(.subheadline)
-            }
-        }
+    /// Favorites, then what was opened last, then a few tools to start from.
+    private var shelfTools: [Tool] {
+        var ids: [Int32] = []
+        for id in model.favorites + model.recents + [17, 21, 14, 16, 10, 2] where !ids.contains(id) { ids.append(id) }
+        return ids.prefix(max(8, model.favorites.count)).compactMap(model.tool)
     }
 
-    private var recents: some View {
+    private var shelf: some View {
         Section {
             ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(model.recents.compactMap(model.tool)) { tool in
-                        Button { model.path.append(Route(tool: tool.id)) } label: {
-                            HStack(spacing: 8) {
-                                ToolIcon(tool: tool, size: 24)
-                                Text(tool.title).font(.subheadline.weight(.medium))
-                            }
-                            .padding(.leading, 8)
-                            .padding(.trailing, 14)
-                            .padding(.vertical, 8)
-                            .background(Color(.secondarySystemGroupedBackground), in: .capsule)
-                        }
-                        .buttonStyle(.plain)
+                HStack(spacing: 12) {
+                    ForEach(shelfTools) { tool in
+                        let isFavorite = model.favorites.contains(tool.id)
+                        Button { model.path.append(Route(tool: tool.id)) } label: { ToolCard(tool: tool, isFavorite: isFavorite) }
+                            .buttonStyle(.plain)
+                            .contextMenu { FavoriteButton(tool: tool.id) }
+                            .accessibilityLabel(isFavorite ? "\(tool.title), favorite" : tool.title)
+                            .accessibilityIdentifier("\(isFavorite ? "favorite" : "card")-\(tool.id)")
                     }
                 }
+                .scrollTargetLayout()
             }
+            .scrollTargetBehavior(.viewAligned)
+            .contentMargins(.trailing, 28, for: .scrollContent)
             .scrollIndicators(.hidden)
-            .scrollClipDisabled()
+            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+            .mask {
+                // The row ends before the screen does: let the last card fade instead of cutting it.
+                HStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 28)
+                }
+            }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
         } header: {
             HStack {
-                Text("Recent")
+                Text("Quick access")
                 Spacer()
-                Button("Clear") { withAnimation { model.clearHistory() } }.font(.subheadline)
+                Menu("Quick access options", systemImage: "ellipsis") {
+                    Button("Edit Favorites", systemImage: "star") { editingFavorites = true }
+                    Button("Clear Recents", systemImage: "clock.arrow.circlepath") { withAnimation { model.clearHistory() } }
+                        .disabled(model.recents.isEmpty)
+                }
+                .labelStyle(.iconOnly)
+                .accessibilityIdentifier("shelf-menu")
             }
         }
     }
 }
 
-private struct FavoriteTile: View {
+private struct ToolCard: View {
     var tool: Tool
+    var isFavorite: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: tool.symbol).font(.title2.weight(.semibold)).frame(height: 28)
-            Text(tool.title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                Image(systemName: tool.symbol).font(.title2.weight(.semibold))
+                Spacer()
+                if isFavorite { Image(systemName: "star.fill").font(.caption) }
+            }
+            Spacer(minLength: 12)
+            Text(tool.title)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
         }
         .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(tool.kind.color.gradient, in: .rect(cornerRadius: 22, style: .continuous))
-        .contentShape(.contextMenuPreview, .rect(cornerRadius: 22, style: .continuous))
+        .frame(width: 132, height: 112, alignment: .leading)
+        .background(tool.kind.color.gradient, in: .rect(cornerRadius: 24, style: .continuous))
+        .contentShape(.contextMenuPreview, .rect(cornerRadius: 24, style: .continuous))
     }
 }
 
@@ -217,6 +227,7 @@ private struct FavoritesEditor: View {
                     }
                 }
             }
+            .canvas()
             .environment(\.editMode, .constant(.active))
             .navigationTitle("Favorites")
             .navigationBarTitleDisplayMode(.inline)
