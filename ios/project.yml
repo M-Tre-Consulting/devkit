@@ -1,0 +1,64 @@
+# The Xcode project is generated: run ./build.sh project, then open DevKit.xcodeproj.
+name: DevKit
+options:
+  bundleIdPrefix: it.mtreconsulting
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    # The version comes from Cargo.toml, through build.sh. Raise the build number for every release.
+    MARKETING_VERSION: ${DEVKIT_VERSION}
+    CURRENT_PROJECT_VERSION: 1
+    ARCHS: arm64
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+targets:
+  DevKit:
+    type: application
+    platform: iOS
+    sources:
+      - DevKit
+      - path: Core/devkit_ffi.swift
+        group: Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.mtreconsulting.devkit
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_OBJC_BRIDGING_HEADER: DevKit/Support/Bridging.h
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Core
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Core
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/Core/$(PLATFORM_NAME)
+        OTHER_LDFLAGS: -ldevkit_ffi -lresolv
+        SUPPORTS_MACCATALYST: false
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+    info:
+      path: DevKit/Support/Info.plist
+      properties:
+        CFBundleDisplayName: DevKit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: LaunchBackground }
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: LAN Scout looks for devices and open ports on your network when you start a scan. The network tools also reach local addresses you enter.
+        NSPhotoLibraryAddUsageDescription: DevKit saves the QR codes you choose to your photo library.
+  DevKitUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: DevKitUITests
+    dependencies: [target: DevKit]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        PRODUCT_BUNDLE_IDENTIFIER: it.mtreconsulting.devkit.uitests
+schemes:
+  DevKit:
+    build: { targets: { DevKit: all, DevKitUITests: [test] } }
+    test: { targets: [DevKitUITests] }

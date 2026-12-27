@@ -302,7 +302,7 @@ fn bind_search(app: &App<'_>, shell: &Rc<Shell>) {
     app.on_open_suggestion(move |tool_id| {
         let picked = s.suggestions.borrow().iter().find(|x| x.tool_id == tool_id).cloned();
         let Some(picked) = picked else { return };
-        s.open_tool(tool_id, Some((&picked.payload, prefill_mode(&picked))));
+        s.open_tool(tool_id, Some((&picked.payload, smart_detect::start_mode(&picked))));
         // Home is back to normal when the user returns.
         s.with_ui(|_, app| app.invoke_clear_search());
     });
@@ -493,16 +493,5 @@ fn sync_model(model: &VecModel<ToolInfo>, rows: Vec<ToolInfo>) {
         }
     } else {
         model.set_vec(rows);
-    }
-}
-
-/// Mode in which a tool starts for a suggestion.
-fn prefill_mode(s: &Suggestion) -> i32 {
-    match s.tool_id {
-        3 | 25 => 1,                          // Base64, Text Encoder: decode
-        7 if s.kind.starts_with("YAML") => 1, // YAML to JSON
-        10 if s.kind == "Markup" => 2,        // Formatter: XML
-        17 if s.kind == "cURL command" => 1,  // HTTP Client: import
-        _ => 0,
     }
 }

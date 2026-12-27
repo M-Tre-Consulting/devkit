@@ -141,7 +141,16 @@ fn get_uuid_seed() -> Result<[u8; 6], UuidError> {
         Ok(seed)
     }
 
-    #[cfg(not(target_os = "android"))]
+    // iOS hides the MAC address. RFC 9562 asks for a random node with the multicast bit set instead.
+    #[cfg(target_os = "ios")]
+    {
+        let mut node = [0u8; 6];
+        getrandom::fill(&mut node).map_err(|e| UuidError::GenerationFailed(e.to_string()))?;
+        node[0] |= 1;
+        Ok(node)
+    }
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
         let mac = get_mac_address()?;
         let seed: [u8; 6] = mac
@@ -165,7 +174,7 @@ fn get_android_id() -> Result<String, UuidError> {
 }
 
 /// Returns the system MAC address as a string.
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn get_mac_address() -> Result<String, UuidError> {
     let address = match mac_address2::get_mac_address() {
         Ok(Some(mac)) => mac,

@@ -22,6 +22,17 @@ pub struct Suggestion {
 
 const MAX_SUGGESTIONS: usize = 4;
 
+/// Mode in which a tool starts for a suggestion, for example decode instead of encode.
+pub fn start_mode(s: &Suggestion) -> i32 {
+    match s.tool_id {
+        3 | 25 => 1,                          // Base64, Text Encoder: decode
+        7 if s.kind.starts_with("YAML") => 1, // YAML to JSON
+        10 if s.kind == "Markup" => 2,        // Formatter: XML
+        17 if s.kind == "cURL command" => 1,  // HTTP Client: import
+        _ => 0,
+    }
+}
+
 /// Analyse `input` and return up to four suggestions, best first.
 pub fn detect(input: &str) -> Vec<Suggestion> {
     let text = input.trim();

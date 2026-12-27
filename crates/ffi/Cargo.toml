@@ -1,0 +1,21 @@
+[package]
+name = "devkit-ffi"
+description = "DevKit engines for Swift, used by the iPhone app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+devkit-core = { path = "../core" }
+uniffi = "0.33"

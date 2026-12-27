@@ -33,3 +33,6 @@ a port of material-color-utilities by Google (Apache License 2.0).
 
 The passphrase word list is the English list of BIP-39
 (https://github.com/bitcoin/bips/tree/master/bip-0039), MIT License.
+
+The iPhone app uses UniFFI (https://github.com/mozilla/uniffi-rs), licensed under the
+Mozilla Public License 2.0.
