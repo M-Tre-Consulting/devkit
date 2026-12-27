@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Palette } from "std-widgets.slint";
+
+import "../fonts/GoogleSansFlex-Regular.ttf";
+import "../fonts/GoogleSansFlex-Medium.ttf";
+import "../fonts/GoogleSansFlex-Bold.ttf";
+import "../fonts/GoogleSansCode-Regular.ttf";
+import "../fonts/GoogleSansCode-Medium.ttf";
+
+export struct Accent {
+    color: color,
+    container: color,
+    on_container: color,
+}
+
+/// Material 3 colour roles, computed from a seed colour in crates/core/src/theme.rs.
+export struct Scheme {
+    surface: color,
+    surface_container_low: color,
+    surface_container: color,
+    surface_container_high: color,
+    surface_container_highest: color,
+    surface_bright: color,
+    on_surface: color,
+    on_surface_variant: color,
+    outline: color,
+    outline_variant: color,
+    inverse_surface: color,
+    inverse_on_surface: color,
+    primary: color,
+    on_primary: color,
+    primary_container: color,
+    on_primary_container: color,
+    secondary: color,
+    secondary_container: color,
+    on_secondary_container: color,
+    tertiary_container: color,
+    on_tertiary_container: color,
+    error: color,
+    error_container: color,
+    on_error_container: color,
+    success: Accent,
+    warning: Accent,
+    categories: [Accent],
+}
+
+/// Colour roles, corner tokens and fonts. Names follow https://m3.material.io.
+export global Theme {
+    // Settings and schemes, written from Rust.
+    in property <int> mode: 0; // 0 = system, 1 = light, 2 = dark
+    in property <bool> pure_black;
+    in property <bool> dynamic;
+    in property <bool> has_dynamic;
+    in property <Scheme> light_scheme;
+    in property <Scheme> dark_scheme;
+
+    out property <bool> dark: root.mode == 0 ? Palette.color-scheme == ColorScheme.dark : root.mode == 2;
+    out property <Scheme> scheme: root.dark ? root.dark_scheme : root.light_scheme;
+
+    // The page. Content sits on it in `surface_bright` containers.
+    out property <color> page: root.scheme.surface_container;
+    out property <color> surface_bright: root.scheme.surface_bright;
+    out property <color> surface_container_high: root.scheme.surface_container_high;
+    out property <color> surface_container_highest: root.scheme.surface_container_highest;
+    out property <color> on_surface: root.scheme.on_surface;
+    out property <color> on_surface_variant: root.scheme.on_surface_variant;
+    out property <color> outline: root.scheme.outline;
+    out property <color> outline_variant: root.scheme.outline_variant;
+    out property <color> inverse_surface: root.scheme.inverse_surface;
+    out property <color> inverse_on_surface: root.scheme.inverse_on_surface;
+    out property <color> primary: root.scheme.primary;
+    out property <color> on_primary: root.scheme.on_primary;
+    out property <color> primary_container: root.scheme.primary_container;
+    out property <color> on_primary_container: root.scheme.on_primary_container;
+    out property <color> secondary: root.scheme.secondary;
+    out property <color> secondary_container: root.scheme.secondary_container;
+    out property <color> on_secondary_container: root.scheme.on_secondary_container;
+    out property <color> tertiary_container: root.scheme.tertiary_container;
+    out property <color> on_tertiary_container: root.scheme.on_tertiary_container;
+    out property <color> error: root.scheme.error;
+    out property <color> error_container: root.scheme.error_container;
+    out property <color> on_error_container: root.scheme.on_error_container;
+    out property <color> success: root.scheme.success.color;
+    out property <color> warning: root.scheme.warning.color;
+
+    // Corner tokens
+    out property <length> corner_extra_small: 4px;
+    out property <length> corner_small: 8px;
+    out property <length> corner_medium: 12px;
+    out property <length> corner_large: 16px;
+    out property <length> corner_large_increased: 20px;
+    out property <length> corner_extra_large: 28px;
+
+    out property <length> gap: 12px;
+    out property <length> margin: 16px;
+
+    out property <string> font: "Google Sans Flex";
+    out property <string> mono: "Google Sans Code";
+}
+
+/// The expressive motion scheme, as springs.
+///
+/// Compose defines a spring by stiffness and damping ratio, Slint by duration and bounce:
+/// duration = 2π / √stiffness, bounce = 1 - damping. Spatial springs move and reshape things and
+/// overshoot slightly; effects springs change colour and never overshoot.
+export global Motion {
+    out property <duration> fast_spatial: 222ms; // stiffness 800, damping 0.6
+    out property <easing> fast_spatial_spring: spring(0.4);
+    out property <duration> default_spatial: 322ms; // stiffness 380, damping 0.8
+    out property <easing> default_spatial_spring: spring(0.2);
+    out property <duration> fast_effects: 102ms; // stiffness 3800, damping 1
+    out property <duration> default_effects: 157ms; // stiffness 1600, damping 1
+    out property <easing> effects_spring: spring(0);
+}
+
+/// Category accents. Indices match `Category` in crates/core/src/catalog.rs.
+export global Tone {
+    public pure function of(category: int) -> color { return Theme.scheme.categories[category].color; }
+    public pure function container(category: int) -> color { return Theme.scheme.categories[category].container; }
+    public pure function on_container(category: int) -> color { return Theme.scheme.categories[category].on_container; }
+
+    public pure function name(category: int) -> string {
+        if category == 0 { return @tr("Network"); }
+        if category == 1 { return @tr("Security"); }
+        if category == 2 { return @tr("Data"); }
+        if category == 3 { return @tr("Text & time"); }
+        return @tr("Design");
+    }
+
+    /// Material shape behind the icons of a category (crates/core/src/shapes.rs).
+    public pure function shape(category: int) -> image {
+        if category == 0 { return @image-url("../shapes/cookie_9.svg"); }
+        if category == 1 { return @image-url("../shapes/gem.svg"); }
+        if category == 2 { return @image-url("../shapes/cookie_4.svg"); }
+        if category == 3 { return @image-url("../shapes/sunny.svg"); }
+        return @image-url("../shapes/clover_4.svg");
+    }
+}

@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Button, Group, Glyph, Icons, Mono, Notice, Segments, SliderRow, Segment, Theme, ToggleRow, ToolPage } from "../../components/kit.slint";
+import { SecurityApi } from "../../api/security.slint";
+import { ListResult } from "../../api/common.slint";
+
+export component UuidScreen inherits ToolPage {
+    tool_id: 4;
+    property <int> version: App.uuid_version; // v1, v4, v7
+    property <int> count: 5;
+    property <bool> uppercase;
+    property <bool> hyphens: true;
+    property <ListResult> result;
+    function generate() { root.result = SecurityApi.uuid(root.version, root.count, root.uppercase, root.hyphens); }
+    init => { root.generate(); }
+
+    Segments {
+        items: [@tr("v1 time"), @tr("v4 random"), @tr("v7 sortable")];
+        index <=> root.version;
+        changed => { root.generate(); }
+    }
+    Group {
+        SliderRow {
+            first: true;
+            text: @tr("How many");
+            minimum: 1;
+            maximum: 50;
+            value <=> root.count;
+            changed => { root.generate(); }
+        }
+        ToggleRow { text: @tr("Uppercase"); checked <=> root.uppercase; toggled => { root.generate(); } }
+        ToggleRow { last: true; text: @tr("Hyphens"); checked <=> root.hyphens; toggled => { root.generate(); } }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    HorizontalLayout {
+        spacing: 8px;
+        Button { horizontal-stretch: 1; text: @tr("Generate"); icon: Icons.casino; clicked => { root.generate(); } }
+        Button {
+            text: @tr("Copy all");
+            primary: false;
+            icon: Icons.content_copy;
+            clicked => { App.copy_list(root.result.items); }
+        }
+    }
+    Group {
+        for id[i] in root.result.items : Segment {
+            first: i == 0;
+            last: i == root.result.items.length - 1;
+            name: id;
+            clicked => { App.copy(id); }
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 16px;
+                padding-right: 14px;
+                spacing: 8px;
+                Mono { horizontal-stretch: 1; text: id; font-size: 13px; }
+                VerticalLayout { alignment: center; Glyph { source: Icons.content_copy; colorize: Theme.outline; size: 17px; } }
+            }
+        }
+    }
+}

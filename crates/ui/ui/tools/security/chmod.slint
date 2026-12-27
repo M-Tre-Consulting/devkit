@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Body, Card, ChipScroller, Chip, Field, Glyph, Icons, Label, Notice, SectionTitle, Tap, Theme, Tone, ToolPage, ValueRows } from "../../components/kit.slint";
+import { SecurityApi } from "../../api/security.slint";
+import { RowsResult } from "../../api/common.slint";
+
+component Cell inherits Tap {
+    in property <bool> on;
+    in property <string> letter;
+    height: 48px;
+    horizontal-stretch: 1;
+    corner: 14px;
+    ink: Tone.of(1);
+    background: root.on ? Tone.container(1) : Theme.surface_container_highest;
+    accessible-checked: root.on;
+    Body {
+        text: root.letter;
+        font-family: Theme.mono;
+        font-size: 17px;
+        font-weight: 500;
+        color: root.on ? Tone.on_container(1) : Theme.outline;
+    }
+}
+
+export component ChmodScreen inherits ToolPage {
+    tool_id: 11;
+    property <int> mode: 493; // 0o755
+    property <string> octal: "755";
+    property <bool> invalid;
+    property <RowsResult> result;
+    pure function has(bit: int) -> bool { return mod(floor(root.mode / pow(2, bit)), 2) == 1; }
+    function refresh() { root.result = SecurityApi.chmod(root.mode); }
+    function flip(bit: int) {
+        root.mode += root.has(bit) ? -pow(2, bit) : pow(2, bit);
+        root.refresh();
+        root.octal = root.result.rows[0].value;
+        root.invalid = false;
+    }
+    function set(text: string) {
+        root.octal = text;
+        let parsed = SecurityApi.chmod_parse(text);
+        root.invalid = parsed < 0;
+        if parsed >= 0 {
+            root.mode = parsed;
+            root.refresh();
+        }
+    }
+    init => { root.refresh(); }
+    prefill(text, mode) => { root.set(text); }
+
+    ChipScroller {
+        for preset in ["755", "644", "600", "700", "775", "777", "1777", "4755"] : Chip {
+            text: preset;
+            selected: root.octal == preset;
+            clicked => { root.set(preset); }
+        }
+    }
+    Card {
+        VerticalLayout {
+            padding: 14px;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 8px;
+                Label { width: 58px; text: ""; }
+                for title in [@tr("Read"), @tr("Write"), @tr("Execute")] : Label {
+                    horizontal-stretch: 1;
+                    preferred-width: 0px;
+                    text: title;
+                    horizontal-alignment: center;
+                }
+            }
+            for scope[row] in [@tr("Owner"), @tr("Group"), @tr("Others")] : HorizontalLayout {
+                spacing: 8px;
+                Body { width: 58px; text: scope; font-weight: 500; vertical-alignment: center; }
+                for letter[col] in ["r", "w", "x"] : Cell {
+                    letter: letter;
+                    name: scope + " " + letter;
+                    on: root.has(8 - row * 3 - col);
+                    clicked => { root.flip(8 - row * 3 - col); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Body { width: 58px; text: @tr("Special"); font-weight: 500; vertical-alignment: center; }
+                for name[col] in ["setuid", "setgid", "sticky"] : Cell {
+                    letter: name;
+                    name: name;
+                    on: root.has(11 - col);
+                    clicked => { root.flip(11 - col); }
+                }
+            }
+        }
+    }
+    Field {
+        label: @tr("Octal");
+        placeholder: "755";
+        input_type: InputType.number;
+        text: root.octal;
+        edited(text) => { root.set(text); }
+    }
+    if root.invalid && root.octal != "" : Notice { text: @tr("Use three or four digits from 0 to 7."); }
+    ValueRows { rows: root.result.rows; highlight: 0; }
+}

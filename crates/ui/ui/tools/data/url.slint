@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Button, EmptyState, Field, Icons, Notice, Output, SectionTitle, ToolPage, ValueRows, Editor } from "../../components/kit.slint";
+import { DataApi, UrlResult } from "../../api/data.slint";
+
+export component UrlScreen inherits ToolPage {
+    tool_id: 22;
+    property <string> input;
+    property <UrlResult> result;
+    function update() { root.result = root.input != "" ? DataApi.url(root.input) : { }; }
+    prefill(text, mode) => {
+        root.input = text;
+        root.update();
+    }
+
+    Editor {
+        label: "URL";
+        placeholder: "https://example.com/path?utm_source=news&id=42";
+        body_height: 44px;
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.input == "" : EmptyState {
+        icon: Icons.link;
+        title: @tr("Take a link apart");
+        text: @tr("See the host, path and decoded parameters, and remove tracking tags before sharing.");
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    if root.result.cleaned != "" : Output { label: @tr("Without tracking parameters"); text: root.result.cleaned; }
+    if root.result.rows.length > 0 : ValueRows { rows: root.result.rows; }
+    if root.result.params.length > 0 : SectionTitle { text: @tr("Query parameters"); trailing: root.result.params.length; }
+    if root.result.params.length > 0 : ValueRows { rows: root.result.params; }
+    if root.result.rows.length > 0 : Button {
+        text: @tr("Open in HTTP Client");
+        icon: Icons.api;
+        primary: false;
+        clicked => { App.open_tool_with(17, root.input); }
+    }
+}

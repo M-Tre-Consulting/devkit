@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { ChipRow, Editor, Notice, Output, Segments, ToolPage } from "../../components/kit.slint";
+import { DataApi } from "../../api/data.slint";
+import { TextResult } from "../../api/common.slint";
+
+export component EncoderScreen inherits ToolPage {
+    tool_id: 25;
+    property <int> encoding;
+    property <int> mode; // encode, decode
+    property <string> input;
+    property <TextResult> result;
+    function update() { root.result = root.input != "" ? DataApi.encode(root.input, root.encoding, root.mode == 0) : { }; }
+    prefill(text, mode) => {
+        root.input = text;
+        root.encoding = 0;
+        root.mode = mode;
+        root.update();
+    }
+
+    ChipRow {
+        items: ["URL", "HTML", "Unicode", "Hex", @tr("Binary"), "ROT13"];
+        index <=> root.encoding;
+        changed => { root.update(); }
+    }
+    Segments {
+        items: [@tr("Encode"), @tr("Decode")];
+        index <=> root.mode;
+        changed => {
+            if root.result.text != "" { root.input = root.result.text; }
+            root.update();
+        }
+    }
+    Editor {
+        label: root.mode == 0 ? @tr("Plain text") : @tr("Encoded text");
+        placeholder: @tr("Type or paste text");
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    Output { label: root.mode == 0 ? @tr("Encoded text") : @tr("Plain text"); text: root.result.text; }
+}

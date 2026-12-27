@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Body, Group, EmptyState, Field, Heading, Icons, Label, Mono, Segments, Segment, Theme, Tone, ToolPage } from "../../components/kit.slint";
+import { NetworkApi, ReferenceItem } from "../../api/network.slint";
+
+export component ReferenceScreen inherits ToolPage {
+    tool_id: 26;
+    property <int> table;
+    property <string> query;
+    property <[ReferenceItem]> entries: NetworkApi.reference(root.table, root.query);
+    pure function tint(code: string) -> color {
+        if root.table != 0 { return Tone.of(0); }
+        let n = code.to-float();
+        return n >= 500 ? Theme.error : n >= 400 ? Theme.warning : n >= 300 ? Tone.of(3) : Theme.success;
+    }
+
+    Segments {
+        items: [@tr("HTTP"), @tr("Ports"), @tr("Signals"), @tr("Exit codes")];
+        index <=> root.table;
+    }
+    Field {
+        label: @tr("Search");
+        placeholder: @tr("Code, name or description");
+        mono: false;
+        text <=> root.query;
+    }
+    if root.entries.length == 0 : EmptyState {
+        icon: Icons.search;
+        title: @tr("No match");
+        text: @tr("Try another code or word.");
+    }
+    if root.entries.length > 0 : Group {
+        for item[i] in root.entries : Segment {
+            first: i == 0;
+            last: i == root.entries.length - 1;
+            name: item.code + " " + item.name;
+            clicked => { App.copy(item.code + " " + item.name); }
+            HorizontalLayout {
+                padding: 10px;
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 12px;
+                Mono {
+                    width: root.table == 1 ? 92px : 58px;
+                    text: item.code;
+                    color: root.tint(item.code);
+                    font-size: 15px;
+                    font-weight: 500;
+                    wrap: no-wrap;
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Body { text: item.name; font-size: 15px; font-weight: 500; wrap: word-wrap; }
+                    Label { text: item.detail; font-weight: 400; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+}

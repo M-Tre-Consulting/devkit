@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Badge, Body, Button, Card, ChipScroller, Chip, Field, Glyph, Heading, IconButton, Icons, Label, Mono, Notice, Segments, Theme, Tone, ToolPage } from "../../components/kit.slint";
+import { NetworkApi, PortItem, HostItem } from "../../api/network.slint";
+
+export component LanScreen inherits ToolPage {
+    tool_id: 18;
+    property <int> mode; // 0 = hosts, 1 = known services, 2 = custom ports
+    property <string> target: NetworkApi.gateway;
+    property <string> ports: "22,80,443,3000-3010,8000-8100";
+    property <int> speed: 1;
+    property <bool> show_closed;
+    property <string> scanned;
+    pure function timeout() -> int { return root.speed == 0 ? 300 : root.speed == 1 ? 600 : 1500; }
+    function begin() {
+        if NetworkApi.lan_busy { return; }
+        if root.mode == 0 {
+            NetworkApi.lan_discover(root.timeout());
+        } else {
+            root.scanned = root.target;
+            NetworkApi.lan_scan(root.target, root.timeout(), root.mode == 2, root.ports);
+        }
+    }
+    prefill(text, mode) => {
+        root.target = text;
+        root.mode = 1;
+    }
+
+    Card {
+        HorizontalLayout {
+            padding: 14px;
+            padding-right: 6px;
+            spacing: 14px;
+            VerticalLayout {
+                alignment: center;
+                Glyph { source: Icons.hub; colorize: Tone.of(0); size: 26px; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 3px;
+                Heading { text: NetworkApi.device_ip; font-family: Theme.mono; font-weight: 500; }
+                Label { text: @tr("Gateway {}", NetworkApi.gateway); font-weight: 400; overflow: elide; }
+                if NetworkApi.network_summary != "" : Label { text: NetworkApi.network_summary; font-weight: 400; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("Refresh"); icon: Icons.refresh; clicked => { NetworkApi.refresh_network(); } }
+            }
+        }
+    }
+    Segments {
+        items: [@tr("Find hosts"), @tr("Services"), @tr("Ports")];
+        index <=> root.mode;
+    }
+    if root.mode != 0 : Field {
+        label: @tr("Target host");
+        placeholder: "192.168.1.10";
+        text <=> root.target;
+    }
+    if root.mode == 2 : Field {
+        label: @tr("Ports and ranges, up to 1024");
+        placeholder: "22, 80, 8000-8100";
+        text <=> root.ports;
+    }
+    ChipScroller {
+        Chip { text: @tr("Fast"); selected: root.speed == 0; clicked => { root.speed = 0; } }
+        Chip { text: @tr("Balanced"); selected: root.speed == 1; clicked => { root.speed = 1; } }
+        Chip { text: @tr("Thorough"); selected: root.speed == 2; clicked => { root.speed = 2; } }
+    }
+    Button {
+        text: NetworkApi.lan_busy ? @tr("Scanning…") : root.mode == 0 ? @tr("Find hosts") : @tr("Scan");
+        icon: Icons.radar;
+        busy: NetworkApi.lan_busy;
+        enabled: !NetworkApi.lan_busy;
+        clicked => { root.begin(); }
+    }
+    if NetworkApi.lan_busy && NetworkApi.lan_progress != "" : Label {
+        text: NetworkApi.lan_progress;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    if NetworkApi.lan_result.error != "" : Notice { text: NetworkApi.lan_result.error; }
+
+    // Hosts
+    if NetworkApi.lan_result.hosts_probed > 0 : Label {
+        text: @tr("{} hosts answered, {} addresses probed", NetworkApi.lan_result.hosts.length, NetworkApi.lan_result.hosts_probed);
+        horizontal-alignment: center;
+    }
+    for host in NetworkApi.lan_result.hosts : Card {
+        HorizontalLayout {
+            padding: 12px;
+            padding-left: 16px;
+            padding-right: 4px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 4px;
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    Mono { text: host.ip; font-size: 15px; vertical-alignment: center; wrap: no-wrap; }
+                    if host.is_gateway : Badge { text: @tr("gateway"); tint: Tone.of(3); }
+                    if host.is_self : Badge { text: @tr("this device"); tint: Tone.of(0); }
+                }
+                Label {
+                    text: host.open_ports != "" ? @tr("{} ms, open: {}", host.latency_ms, host.open_ports) : @tr("{} ms, no common port open", host.latency_ms);
+                    font-weight: 400;
+                    overflow: elide;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton {
+                    name: @tr("Scan this host");
+                    icon: Icons.radar;
+                    tint: Theme.primary;
+                    clicked => {
+                        root.target = host.ip;
+                        root.mode = 1;
+                        root.begin();
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("Copy"); icon: Icons.content_copy; size: 20px; clicked => { App.copy(host.ip); } }
+            }
+        }
+    }
+
+    // Ports
+    if NetworkApi.lan_result.total_count > 0 && NetworkApi.lan_result.hosts_probed == 0 : HorizontalLayout {
+        alignment: space-between;
+        Label { text: @tr("{} open of {} ports", NetworkApi.lan_result.open_count, NetworkApi.lan_result.total_count); vertical-alignment: center; }
+        Chip { text: @tr("Show closed"); selected: root.show_closed; clicked => { root.show_closed = !root.show_closed; } }
+    }
+    for port in (root.show_closed ? NetworkApi.lan_result.ports : NetworkApi.lan_result.open_ports) : Card {
+        HorizontalLayout {
+            padding: 12px;
+            padding-left: 16px;
+            padding-right: 4px;
+            spacing: 4px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 4px;
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    Mono { text: port.port; font-size: 16px; font-weight: 500; color: port.is_open ? Theme.on_surface : Theme.outline; vertical-alignment: center; wrap: no-wrap; }
+                    Badge { text: port.service; tint: port.is_open ? Theme.success : Theme.outline; }
+                }
+                Label { text: port.is_open ? @tr("{}, {} ms", port.detail, port.latency_ms) : port.detail; font-weight: 400; overflow: elide; }
+            }
+            if port.is_open && port.speaks_tls : VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("Inspect certificate"); icon: Icons.verified_user; tint: Theme.primary; clicked => { App.open_tool_with(19, root.scanned + ":" + port.port); } }
+            }
+            if port.is_open && port.speaks_http : VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("Open in HTTP Client"); icon: Icons.api; tint: Theme.primary; clicked => { App.open_tool_with(17, "http://" + root.scanned + ":" + port.port + "/"); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("Copy"); icon: Icons.content_copy; size: 20px; clicked => { App.copy(root.scanned + ":" + port.port); } }
+            }
+        }
+    }
+}

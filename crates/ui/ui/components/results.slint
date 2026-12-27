@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Theme } from "../theme/theme.slint";
+import { Icons } from "../theme/icons.slint";
+import { App } from "../api/app.slint";
+import { Row } from "../api/common.slint";
+import { Body, Card, Glyph, Group, Heading, IconButton, Label, Mono, Segment } from "basics.slint";
+
+/// Text result with a copy button.
+export component Output inherits Card {
+    in property <string> label;
+    in property <string> text;
+    in property <string> placeholder: @tr("The result appears here");
+    in property <bool> mono: true;
+    in property <length> text_size: 14px;
+
+    VerticalLayout {
+        padding-left: 16px;
+        padding-right: 4px;
+        padding-bottom: 16px;
+
+        HorizontalLayout {
+            height: 48px;
+            Label {
+                horizontal-stretch: 1;
+                text: root.label;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            if root.text != "" : IconButton {
+                name: @tr("Copy");
+                icon: Icons.content_copy;
+                tint: Theme.primary;
+                size: 20px;
+                clicked => { App.copy(root.text); }
+            }
+        }
+
+        HorizontalLayout {
+            padding-right: 12px;
+            Mono {
+                text: root.text != "" ? root.text : root.placeholder;
+                color: root.text != "" ? Theme.on_surface : Theme.outline;
+                font-family: root.mono && root.text != "" ? Theme.mono : Theme.font;
+                font-size: root.text_size;
+                wrap: root.mono ? char-wrap : word-wrap;
+            }
+        }
+    }
+}
+
+/// One labelled value; tapping copies it.
+export component ValueRow inherits Segment {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> highlight;
+    name: root.label + ": " + root.value;
+    clicked => { App.copy(root.value); }
+
+    HorizontalLayout {
+        padding: 11px;
+        padding-left: 16px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 3px;
+            Label {
+                text: root.label;
+                font-size: 12px;
+                color: root.highlight ? Theme.primary : Theme.on_surface_variant;
+            }
+            Mono {
+                text: root.value;
+                font-size: 14.5px;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            Glyph {
+                source: Icons.content_copy;
+                colorize: Theme.outline;
+                size: 17px;
+            }
+        }
+    }
+}
+
+/// Segmented list of `ValueRow`s.
+export component ValueRows inherits Group {
+    in property <[Row]> rows;
+    in property <int> highlight: -1;
+    for row[i] in root.rows : ValueRow {
+        first: i == 0;
+        last: i == root.rows.length - 1;
+        label: row.label;
+        value: row.value;
+        highlight: i == root.highlight;
+    }
+}
+
+/// Small figure with a caption, for rows of statistics.
+export component Stat inherits Card {
+    in property <string> value;
+    in property <string> caption;
+    in property <color> tint: Theme.on_surface;
+    horizontal-stretch: 1;
+    min-width: 40px;
+    preferred-width: 80px;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 2px;
+        alignment: center;
+        Text {
+            text: root.value;
+            color: root.tint;
+            font-family: Theme.mono;
+            font-size: 18px;
+            font-weight: 500;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+        Label {
+            text: root.caption;
+            font-size: 12px;
+            horizontal-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+/// Friendly placeholder for screens without content yet.
+export component EmptyState inherits VerticalLayout {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    alignment: center;
+    spacing: 8px;
+    padding: 32px;
+
+    HorizontalLayout {
+        alignment: center;
+        Image {
+            width: 112px;
+            height: 112px;
+            source: @image-url("../shapes/cookie_9.svg");
+            colorize: Theme.primary_container;
+            Glyph {
+                source: root.icon;
+                size: 44px;
+                colorize: Theme.on_primary_container;
+            }
+        }
+    }
+    Rectangle { height: 4px; }
+    Heading {
+        text: root.title;
+        font-size: 22px;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    Body {
+        text: root.text;
+        color: Theme.on_surface_variant;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+}

@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+/// Shapes shared by several tools. Keep results to these where possible: one shape in Rust,
+/// one component on screen.
+export struct Row {
+    label: string,
+    value: string,
+}
+
+export struct TextResult {
+    text: string,
+    error: string,
+}
+
+export struct RowsResult {
+    rows: [Row],
+    error: string,
+}
+
+export struct ListResult {
+    items: [string],
+    error: string,
+}

@@ -1,0 +1,506 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme } from "../theme/theme.slint";
+import { Icons } from "../theme/icons.slint";
+import { App } from "../api/app.slint";
+import { Body, Glyph, IconButton, Label, Mono, Segment, Tap } from "basics.slint";
+
+/// Single-line input with its label inside the box.
+export component Field inherits Rectangle {
+    in property <string> label;
+    in property <string> placeholder;
+    in-out property <string> text;
+    in property <bool> mono: true;
+    in property <bool> can_paste: true;
+    in property <InputType> input_type: InputType.text;
+    callback edited(string);
+    callback accepted();
+    forward-focus: input;
+
+    height: 64px;
+    border-radius: Theme.corner_large;
+    background: Theme.surface_bright;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: Theme.primary;
+
+    accessible-role: text-input;
+    accessible-label: root.label;
+    accessible-value: root.text;
+
+    TouchArea {
+        clicked => { input.focus(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 6px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            padding-top: 9px;
+            padding-bottom: 7px;
+
+            Label {
+                text: root.label;
+                color: input.has-focus ? Theme.primary : Theme.on_surface_variant;
+                font-size: 12px;
+                overflow: elide;
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                clip: true;
+
+                if root.text == "" : Body {
+                    width: 100%;
+                    height: 100%;
+                    text: root.placeholder;
+                    color: Theme.on_surface_variant;
+                    font-family: root.mono ? Theme.mono : Theme.font;
+                    font-size: 16px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                input := TextInput {
+                    width: 100%;
+                    height: 100%;
+                    text <=> root.text;
+                    single-line: true;
+                    input-type: root.input_type;
+                    font-family: root.mono ? Theme.mono : Theme.font;
+                    font-size: 16px;
+                    color: Theme.on_surface;
+                    selection-background-color: Theme.primary.with-alpha(35%);
+                    selection-foreground-color: Theme.on_surface;
+                    vertical-alignment: center;
+                    edited => { root.edited(self.text); }
+                    accepted => {
+                        self.clear-focus();
+                        root.accepted();
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            if root.text != "" : IconButton {
+                name: @tr("Clear");
+                icon: Icons.close;
+                size: 20px;
+                clicked => {
+                    root.text = "";
+                    root.edited("");
+                    input.focus();
+                }
+            }
+            if root.text == "" && root.can_paste : IconButton {
+                name: @tr("Paste");
+                icon: Icons.content_paste;
+                tint: Theme.primary;
+                size: 20px;
+                clicked => {
+                    root.text = App.paste();
+                    root.edited(root.text);
+                }
+            }
+        }
+    }
+}
+
+/// Multi-line input with paste and clear actions.
+export component Editor inherits Rectangle {
+    in property <string> label;
+    in property <string> placeholder;
+    in-out property <string> text;
+    in property <bool> mono: true;
+    in property <length> body_height: 92px;
+    callback edited(string);
+
+    border-radius: Theme.corner_large_increased;
+    background: Theme.surface_bright;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: Theme.primary;
+
+    TouchArea {
+        clicked => { input.focus(); }
+    }
+
+    VerticalLayout {
+        padding-bottom: 14px;
+
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 4px;
+            height: 48px;
+
+            Label {
+                horizontal-stretch: 1;
+                text: root.label;
+                color: input.has-focus ? Theme.primary : Theme.on_surface_variant;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            IconButton {
+                name: @tr("Paste");
+                icon: Icons.content_paste;
+                tint: Theme.primary;
+                size: 20px;
+                clicked => {
+                    root.text = App.paste();
+                    root.edited(root.text);
+                }
+            }
+
+            if root.text != "" : IconButton {
+                name: @tr("Clear");
+                icon: Icons.close;
+                size: 20px;
+                clicked => {
+                    root.text = "";
+                    root.edited("");
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+
+            Rectangle {
+                min-height: max(root.body_height, input.preferred-height);
+
+                if root.text == "" : Body {
+                    y: 0px;
+                    width: 100%;
+                    text: root.placeholder;
+                    color: Theme.on_surface_variant;
+                    font-family: root.mono ? Theme.mono : Theme.font;
+                    wrap: word-wrap;
+                }
+
+                input := TextInput {
+                    width: 100%;
+                    height: 100%;
+                    text <=> root.text;
+                    single-line: false;
+                    wrap: word-wrap;
+                    font-family: root.mono ? Theme.mono : Theme.font;
+                    font-size: 14px;
+                    color: Theme.on_surface;
+                    selection-background-color: Theme.primary.with-alpha(35%);
+                    selection-foreground-color: Theme.on_surface;
+                    edited => { root.edited(self.text); }
+                }
+            }
+        }
+    }
+}
+
+/// Connected button group: mutually exclusive options of equal width. The selected button
+/// becomes a pill, the others keep small inner corners.
+export component Segments inherits Rectangle {
+    in property <[string]> items;
+    in-out property <int> index;
+    callback changed(int);
+    property <length> cell: (root.width - (root.items.length - 1) * 2px) / max(1, root.items.length);
+
+    height: 48px;
+
+    for item[i] in root.items : Tap {
+        property <bool> selected: i == root.index;
+        property <length> inner: self.selected ? 24px : self.pressed ? Theme.corner_extra_small : Theme.corner_small;
+        property <length> left: i == 0 ? 24px : self.inner;
+        property <length> right: i == root.items.length - 1 ? 24px : self.inner;
+        animate left, right { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+        x: i * (root.cell + 2px);
+        width: root.cell;
+        height: 100%;
+        border-top-left-radius: self.left;
+        border-bottom-left-radius: self.left;
+        border-top-right-radius: self.right;
+        border-bottom-right-radius: self.right;
+        background: self.selected ? Theme.primary : Theme.surface_container_highest;
+        animate background { duration: Motion.default_effects; easing: Motion.effects_spring; }
+        ink: self.selected ? Theme.on_primary : Theme.on_surface;
+        name: item;
+        accessible-checked: self.selected;
+        clicked => {
+            if root.index != i {
+                root.index = i;
+                root.changed(i);
+            }
+        }
+
+        Body {
+            x: 4px;
+            width: parent.width - 8px;
+            height: 100%;
+            text: item;
+            font-weight: parent.selected ? 700 : 500;
+            font-size: root.items.length > 4 ? 13px : 14px;
+            color: parent.selected ? Theme.on_primary : Theme.on_surface_variant;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+/// Small toggle button: round when off, square when on.
+export component Chip inherits Tap {
+    in property <string> text;
+    in property <bool> selected;
+    in property <image> icon;
+    in property <color> container: Theme.secondary_container;
+    in property <color> content: Theme.on_secondary_container;
+    name: root.text;
+    accessible-checked: root.selected;
+    height: 40px;
+    width: row.preferred-width;
+    corner: root.selected ? Theme.corner_medium : 20px;
+    pressed_corner: Theme.corner_small;
+    background: root.selected ? root.container : Theme.surface_container_highest;
+    animate background { duration: Motion.default_effects; easing: Motion.effects_spring; }
+
+    row := HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 8px;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Glyph {
+                source: root.icon;
+                colorize: root.selected ? root.content : Theme.on_surface_variant;
+                size: 20px;
+            }
+        }
+
+        Body {
+            text: root.text;
+            font-weight: 500;
+            color: root.selected ? root.content : Theme.on_surface_variant;
+            vertical-alignment: center;
+        }
+    }
+}
+
+/// Horizontally scrolling line of chips. Bleeds to the page edges.
+export component ChipScroller inherits Rectangle {
+    in property <length> bleed: Theme.margin;
+    height: 40px;
+
+    Flickable {
+        x: -root.bleed;
+        width: root.width + 2 * root.bleed;
+        content-width: max(self.width, line.preferred-width);
+        content-height: self.height;
+
+        line := HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            padding-left: root.bleed;
+            padding-right: root.bleed;
+            @children
+        }
+    }
+}
+
+/// Selectable chips; use when options are too many or too long for `Segments`.
+export component ChipRow inherits ChipScroller {
+    in property <[string]> items;
+    in-out property <int> index;
+    callback changed(int);
+
+    for item[i] in root.items : Chip {
+        text: item;
+        selected: i == root.index;
+        clicked => {
+            root.index = i;
+            root.changed(i);
+        }
+    }
+}
+
+export component Toggle inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> pressed;
+    property <length> handle: root.pressed ? 28px : root.checked ? 24px : 16px;
+    property <length> center: root.checked ? 36px : 16px;
+    animate handle, center { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+    width: 52px;
+    height: 32px;
+    border-radius: 16px;
+    border-width: root.checked ? 0px : 2px;
+    border-color: Theme.on_surface_variant;
+    background: root.checked ? Theme.primary : Theme.surface_container_highest;
+    animate background { duration: Motion.default_effects; easing: Motion.effects_spring; }
+
+    Rectangle {
+        x: root.center - self.width / 2;
+        y: (root.height - self.height) / 2;
+        width: root.handle;
+        height: root.handle;
+        border-radius: self.width / 2;
+        background: root.checked ? Theme.on_primary : Theme.outline;
+        if root.checked : Glyph {
+            source: Icons.check;
+            colorize: Theme.primary;
+            size: 16px;
+        }
+    }
+}
+
+/// List item with a title, optional explanation and a switch.
+export component ToggleRow inherits Segment {
+    in property <string> text;
+    in property <string> detail;
+    in property <image> icon;
+    in-out property <bool> checked;
+    callback toggled(bool);
+    name: root.text;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    min-height: 64px;
+    clicked => {
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+
+    HorizontalLayout {
+        padding: 12px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 16px;
+
+        if root.icon.width > 0 : VerticalLayout {
+            alignment: center;
+            Glyph { source: root.icon; }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Body {
+                text: root.text;
+                font-size: 16px;
+                wrap: word-wrap;
+            }
+            if root.detail != "" : Label {
+                text: root.detail;
+                font-size: 13px;
+                font-weight: 400;
+                wrap: word-wrap;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            Toggle {
+                checked: root.checked;
+                pressed: root.pressed;
+            }
+        }
+    }
+}
+
+/// List item with an integer slider.
+export component SliderRow inherits Rectangle {
+    in property <string> text;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in-out property <int> value;
+    in property <bool> first;
+    in property <bool> last;
+    callback changed(int);
+    background: Theme.surface_bright;
+    border-top-left-radius: root.first ? Theme.corner_large_increased : Theme.corner_extra_small;
+    border-top-right-radius: self.border-top-left-radius;
+    border-bottom-left-radius: root.last ? Theme.corner_large_increased : Theme.corner_extra_small;
+    border-bottom-right-radius: self.border-bottom-left-radius;
+
+    VerticalLayout {
+        padding: 16px;
+        padding-bottom: 12px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            Body {
+                horizontal-stretch: 1;
+                text: root.text;
+                font-size: 16px;
+            }
+            Mono {
+                text: root.value;
+                font-size: 16px;
+                font-weight: 500;
+                color: Theme.primary;
+            }
+        }
+
+        track := TouchArea {
+            height: 44px;
+            // Centre of the handle.
+            property <length> position: 8px + (self.width - 16px) * (root.value - root.minimum) / max(1, root.maximum - root.minimum);
+            accessible-role: slider;
+            accessible-label: root.text;
+            accessible-value: root.value;
+            accessible-value-minimum: root.minimum;
+            accessible-value-maximum: root.maximum;
+
+            function update() {
+                let v = round(root.minimum + clamp((self.mouse-x - 8px) / (self.width - 16px), 0, 1) * (root.maximum - root.minimum));
+                if v != root.value {
+                    root.value = v;
+                    root.changed(v);
+                }
+            }
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down { self.update(); }
+            }
+            moved => { self.update(); }
+
+            Rectangle {
+                x: 0px;
+                y: 14px;
+                width: max(0px, track.position - 8px);
+                height: 16px;
+                border-radius: 2px;
+                border-top-left-radius: min(8px, self.width / 2);
+                border-bottom-left-radius: self.border-top-left-radius;
+                background: Theme.primary;
+            }
+            Rectangle {
+                x: track.position + 8px;
+                y: 14px;
+                width: max(0px, track.width - self.x);
+                height: 16px;
+                border-radius: 2px;
+                border-top-right-radius: min(8px, self.width / 2);
+                border-bottom-right-radius: self.border-top-right-radius;
+                background: Theme.secondary_container;
+                if self.width > 16px : Rectangle {
+                    x: parent.width - 10px;
+                    width: 4px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: Theme.on_secondary_container;
+                }
+            }
+            Rectangle {
+                x: track.position - self.width / 2;
+                y: 0px;
+                width: track.pressed ? 2px : 4px;
+                height: 44px;
+                border-radius: self.width / 2;
+                background: Theme.primary;
+            }
+        }
+    }
+}

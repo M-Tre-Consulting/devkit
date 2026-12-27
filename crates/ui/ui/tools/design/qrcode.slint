@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Body, Card, Editor, Field, Label, Notice, Output, Segments, Theme, ToggleRow, ToolPage } from "../../components/kit.slint";
+import { DesignApi, QrResult, TotpCode } from "../../api/design.slint";
+
+export component QrCodeScreen inherits ToolPage {
+    tool_id: 16;
+    property <int> kind; // text, Wi-Fi, 2FA
+    property <string> text: "https://github.com/M-Tre-Consulting/devkit";
+    property <string> ssid;
+    property <string> wifi_password;
+    property <int> security; // WPA, WEP, open
+    property <bool> hidden;
+    property <string> issuer: "DevKit";
+    property <string> account;
+    property <string> secret;
+    property <QrResult> result;
+    property <TotpCode> totp;
+    function update() {
+        if root.kind == 0 {
+            root.result = root.text != "" ? DesignApi.qr_text(root.text) : { };
+        } else if root.kind == 1 {
+            root.result = root.ssid != "" ? DesignApi.qr_wifi(root.ssid, root.wifi_password, root.security, root.hidden) : { };
+        } else {
+            root.result = root.secret != "" ? DesignApi.qr_totp(root.issuer, root.account, root.secret) : { };
+            root.tick();
+        }
+    }
+    function tick() { root.totp = root.secret != "" ? DesignApi.totp(root.secret) : { }; }
+    init => { root.update(); }
+    prefill(text, mode) => {
+        root.kind = 0;
+        root.text = text;
+        root.update();
+    }
+
+    Timer {
+        interval: 1s;
+        running: App.tool_open && root.kind == 2 && root.totp.code != "";
+        triggered => { root.tick(); }
+    }
+
+    Segments {
+        items: [@tr("Text or link"), "Wi-Fi", @tr("2FA code")];
+        index <=> root.kind;
+        changed => { root.update(); }
+    }
+    if root.result.payload != "" : HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            width: 260px;
+            height: 260px;
+            border-radius: 24px;
+            background: #ffffff;
+            border-width: 1px;
+            border-color: Theme.outline_variant;
+            Image {
+                width: 236px;
+                height: 236px;
+                source: root.result.code;
+                image-rendering: pixelated;
+            }
+        }
+    }
+    if root.kind == 2 && root.totp.code != "" : Card {
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            Text { text: root.totp.code; font-family: Theme.mono; font-size: 34px; font-weight: 500; color: Theme.primary; horizontal-alignment: center; }
+            Rectangle {
+                height: 6px;
+                border-radius: 3px;
+                background: Theme.on_surface.with-alpha(12%);
+                Rectangle { x: 0px; width: parent.width * root.totp.remaining / 30; border-radius: 3px; background: root.totp.remaining <= 5 ? Theme.error : Theme.primary; }
+            }
+            Label { text: @tr("New code in {} s", root.totp.remaining); horizontal-alignment: center; }
+        }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    if root.kind == 0 : Editor { label: @tr("Text or link"); placeholder: "https://…"; mono: false; body_height: 60px; text <=> root.text; edited => { root.update(); } }
+    if root.kind == 1 : Field { label: @tr("Network name"); placeholder: "Office"; mono: false; text <=> root.ssid; edited => { root.update(); } }
+    if root.kind == 1 && root.security != 2 : Field { label: @tr("Password"); text <=> root.wifi_password; edited => { root.update(); } }
+    if root.kind == 1 : Segments { items: ["WPA", "WEP", @tr("Open")]; index <=> root.security; changed => { root.update(); } }
+    if root.kind == 1 : ToggleRow { first: true; last: true; text: @tr("Hidden network"); checked <=> root.hidden; toggled => { root.update(); } }
+    if root.kind == 2 : Field { label: @tr("Secret key"); placeholder: "JBSWY3DPEHPK3PXP"; text <=> root.secret; edited => { root.update(); } }
+    if root.kind == 2 : Field { label: @tr("Service"); placeholder: "GitHub"; mono: false; text <=> root.issuer; edited => { root.update(); } }
+    if root.kind == 2 : Field { label: @tr("Account"); placeholder: "ada@example.com"; mono: false; text <=> root.account; edited => { root.update(); } }
+    if root.result.payload != "" && root.kind != 0 : Output { label: @tr("Encoded content"); text: root.result.payload; }
+}

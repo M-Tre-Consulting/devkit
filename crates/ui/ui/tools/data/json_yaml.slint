@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Editor, Notice, Output, Segments, ToolPage } from "../../components/kit.slint";
+import { DataApi } from "../../api/data.slint";
+import { TextResult } from "../../api/common.slint";
+
+export component JsonYamlScreen inherits ToolPage {
+    tool_id: 7;
+    property <int> direction; // to YAML, to JSON
+    property <int> indent;
+    property <string> input;
+    property <TextResult> result;
+    function update() {
+        root.result = root.input != "" ? DataApi.json_yaml(root.input, root.direction == 0, root.indent == 0 ? 2 : 4) : { };
+    }
+    prefill(text, mode) => {
+        root.input = text;
+        root.direction = mode;
+        root.update();
+    }
+
+    Segments {
+        items: ["JSON → YAML", "YAML → JSON"];
+        index <=> root.direction;
+        changed => {
+            if root.result.text != "" { root.input = root.result.text; }
+            root.update();
+        }
+    }
+    Editor {
+        label: root.direction == 0 ? "JSON" : "YAML";
+        placeholder: root.direction == 0 ? "{\"name\": \"devkit\", \"tags\": [\"rust\"]}" : "name: devkit\ntags:\n  - rust";
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    Output { label: root.direction == 0 ? "YAML" : "JSON"; text: root.result.text; }
+    Segments {
+        items: [@tr("2 spaces"), @tr("4 spaces")];
+        index <=> root.indent;
+        changed => { root.update(); }
+    }
+}

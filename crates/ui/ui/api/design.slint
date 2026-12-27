@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Row } from "common.slint";
+
+export struct ColorResult {
+    preview: color,
+    on_preview: color,
+    hex: string,
+    rows: [Row],
+    shades: [color],
+    shade_names: [string],
+    error: string,
+}
+
+export struct ContrastCheck {
+    label: string,
+    requirement: string,
+    pass: bool,
+}
+
+export struct ContrastResult {
+    foreground: color,
+    background: color,
+    ratio: string,
+    checks: [ContrastCheck],
+    error: string,
+}
+
+export struct QrResult {
+    code: image,
+    payload: string,
+    error: string,
+}
+
+export struct TotpCode {
+    code: string,
+    remaining: int,
+}
+
+/// Implemented in src/handlers/design.rs.
+export global DesignApi {
+    callback color(string) -> ColorResult;
+    callback contrast(string, string) -> ContrastResult;
+    callback qr_text(string) -> QrResult;
+    callback qr_wifi(string, string, int, bool) -> QrResult; // SSID, password, auth, hidden
+    callback qr_totp(string, string, string) -> QrResult; // issuer, account, secret
+    callback totp(string) -> TotpCode;
+}

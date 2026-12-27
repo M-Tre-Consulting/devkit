@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+export struct ToolInfo {
+    id: int,
+    title: string,
+    description: string,
+    category: int,
+    is_favorite: bool,
+}
+
+export struct ToolSection {
+    category: int,
+    tools: [ToolInfo],
+}
+
+export struct SmartSuggestion {
+    tool_id: int,
+    category: int,
+    title: string,
+    kind: string,
+}
+
+/// Shell state and services every screen may use. Implemented in src/shell.rs.
+export global App {
+    // Window
+    in-out property <length> inset_top;
+    in-out property <length> inset_bottom;
+    in-out property <bool> keyboard_open;
+    callback dark_changed(bool);
+    in property <bool> status_scrim; // the system draws white icons on our light page
+
+    // Bumped to take focus away from text fields. The window then receives the keys again; a
+    // focused field that disappears would otherwise swallow Android's back gesture.
+    in-out property <int> focus_release;
+
+    // Navigation
+    in-out property <int> tab: 0; // 0 = home, 1 = recent, 2 = favorites, 3 = settings
+    in-out property <ToolInfo> tool; // the open (or last open) tool
+    in-out property <bool> tool_open: false;
+    in-out property <bool> about_open: false;
+    in-out property <bool> welcome_open: false;
+    callback switch_tab(int);
+    callback open_tool(int);
+    callback open_tool_with(int, string);
+    callback back() -> bool;
+    callback open_about();
+    callback finish_welcome();
+
+    // A tool picks this up when `prefill_tool` is its ID and `prefill_seq` changes.
+    in property <int> prefill_tool;
+    in property <string> prefill_text;
+    in property <int> prefill_mode;
+    in property <int> prefill_seq;
+
+    // Tool lists
+    in property <[ToolSection]> sections;
+    in property <[ToolInfo]> results;
+    in property <[ToolInfo]> favorites;
+    in property <[ToolInfo]> recents;
+    callback toggle_favorite(int);
+    callback clear_recents();
+    callback clear_favorites();
+
+    // Search and Smart Paste
+    in-out property <string> query;
+    in-out property <int> filter: -1; // category, -1 = all
+    in property <[SmartSuggestion]> suggestions;
+    in property <string> suggestion_source;
+    callback search(string);
+    callback clear_search();
+    callback set_filter(int);
+    callback smart_paste();
+    callback open_suggestion(int);
+
+    // Services
+    pure callback loading_shape(float) -> string; // outline after so many milliseconds
+    callback copy(string);
+    callback copy_list([string]); // one item per line
+    callback paste() -> string;
+    in property <string> toast;
+
+    // Settings
+    in property <string> version;
+    in-out property <int> hash_algorithm: 2;
+    in-out property <int> uuid_version: 1;
+    in-out property <int> timestamp_format: 0;
+    in-out property <int> graphics_backend: 0;
+    in property <string> active_renderer;
+    in-out property <bool> peak_refresh;
+    callback set_theme_mode(int);
+    callback set_pure_black(bool);
+    callback set_dynamic_color(bool);
+    callback set_hash_algorithm(int);
+    callback set_uuid_version(int);
+    callback set_timestamp_format(int);
+    callback set_graphics_backend(int);
+    callback set_peak_refresh(bool);
+    callback export_backup();
+    callback import_backup();
+}

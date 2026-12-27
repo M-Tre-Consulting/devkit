@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Theme, Icons, App, Badge, Body, Card, Glyph, Heading, IconButton, Label, PageScroll } from "../components/kit.slint";
+
+component Point inherits HorizontalLayout {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    padding: 16px;
+    spacing: 16px;
+    VerticalLayout { alignment: start; Glyph { source: root.icon; colorize: Theme.primary; size: 24px; } }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 3px;
+        Heading { text: root.title; font-size: 15px; }
+        Body { text: root.text; color: Theme.on_surface_variant; wrap: word-wrap; }
+    }
+}
+
+export component AboutScreen inherits Rectangle {
+    background: Theme.page;
+    PageScroll {
+        top_space: App.inset_top + 64px;
+        Image {
+            source: @image-url("../images/mtre-logo@3x.png");
+            height: 72px;
+            image-fit: contain;
+        }
+        Text { text: "DevKit"; font-family: Theme.font; font-size: 36px; font-weight: 700; color: Theme.on_surface; horizontal-alignment: center; }
+        HorizontalLayout { alignment: center; Badge { text: @tr("Version {}", App.version); tint: Theme.primary; } }
+        Body {
+            text: @tr("A pocket workbench for developers, made by M-Tre Consulting.");
+            color: Theme.on_surface_variant;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        Rectangle { height: 4px; }
+        Card {
+            VerticalLayout {
+                Point { icon: Icons.shield; title: @tr("Private"); text: @tr("No accounts, ads or analytics. Only the network tools connect anywhere, and only to the host you enter or the DNS server you choose."); }
+                Point { icon: Icons.speed; title: @tr("Native"); text: @tr("Written in Rust with a Slint interface. No web view."); }
+                Point { icon: Icons.code; title: @tr("Open source"); text: @tr("Apache License 2.0. The source is at github.com/M-Tre-Consulting/devkit."); }
+            }
+        }
+        Label {
+            text: @tr("Built with Slint. Fonts: Google Sans Flex and Google Sans Code, SIL Open Font License. Icons: Material Symbols, Apache License 2.0. Word list: BIP-39.");
+            font-weight: 400;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+    IconButton {
+        x: 8px;
+        y: App.inset_top + 8px;
+        container: Theme.surface_container_highest;
+        name: @tr("Back");
+        icon: Icons.arrow_back;
+        tint: Theme.on_surface;
+        clicked => { App.back(); }
+    }
+}

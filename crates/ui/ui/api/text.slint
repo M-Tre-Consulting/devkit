@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Row, RowsResult } from "common.slint";
+
+export struct RegexMatch {
+    text: string,
+    range: string,
+    groups: string,
+}
+
+export struct RegexResult {
+    count: int,
+    matches: [RegexMatch],
+    error: string,
+}
+
+export struct CronResult {
+    description: string,
+    runs: [string],
+    error: string,
+}
+
+export struct DiffLine {
+    kind: int, // -1 = removed, 0 = same, 1 = added
+    number: string,
+    text: string,
+}
+
+export struct DiffResult {
+    additions: int,
+    deletions: int,
+    unchanged: int,
+    lines: [DiffLine],
+    hidden_lines: int,
+    patch: string,
+}
+
+export struct TextStats {
+    characters: int,
+    words: int,
+    lines: int,
+    bytes: int,
+}
+
+/// Implemented in src/handlers/text.rs.
+export global TextApi {
+    callback timestamp(string, bool) -> RowsResult; // epoch or date, local time zone
+    callback now() -> string;
+    callback regex(string, string, bool, bool, bool) -> RegexResult; // pattern, text, i, m, s
+    callback cron(string) -> CronResult;
+    callback diff(string, string, bool) -> DiffResult; // old, new, ignore whitespace
+    callback cases(string) -> [Row];
+    callback stats(string) -> TextStats;
+    callback line_op(string, int) -> string;
+}

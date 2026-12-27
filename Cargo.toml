@@ -1,53 +1,48 @@
-[package]
-name = "devkit"
-version = "0.3.0"
+[workspace]
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.4.0"
 edition = "2021"
 license = "Apache-2.0"
 
+[package]
+name = "devkit"
+description = "Developer and sysadmin toolbox for Android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
 [lib]
 crate-type = ["lib", "cdylib"]
-path = "src/lib.rs"
-name = "devkit"
-
-[[bin]]
-name = "devkit"
-path = "src/main.rs"
 
 [dependencies]
-slint = { version = "1.18" }
-base64 = "0.23"
-md5 = "0.8.1"
-sha1 = "0.11"
-sha2 = "0.11"
-blake2 = "0.11"
-blake3 = "1.8.7"
-hex = "0.4.3"
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-serde_yaml = "0.9"
-uuid = { version = "1.27", features = [ "v1", "v4", "v7" ] }
-mac_address2 = "2"
-flate2 = "1.0"
-chrono = "0.4.45"
-regex = "1.11"
-similar = { version = "2.7", features = ["inline"] }
-qrcode = { version = "0.14", default-features = false }
-ureq = { version = "2.10", default-features = false, features = ["tls", "json", "gzip"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-webpki-roots = "1.0"
-x509-parser = { version = "0.17", default-features = false }
+devkit-core = { path = "crates/core" }
+devkit-platform = { path = "crates/platform" }
+devkit-ui = { path = "crates/ui" }
+slint = "1.18"
 
 [target.'cfg(target_os = "android")'.dependencies]
 slint = { version = "1.18", features = ["backend-android-activity-06", "renderer-skia-vulkan", "renderer-skia-opengl"] }
-jni = "0.21"
 
-[build-dependencies]
-slint-build = { version = "1.18" }
+# Shipping builds: whole-program optimisation. Panics must keep unwinding, because the
+# network tools isolate failures with `catch_unwind`.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "debuginfo"
+
+# Quick to rebuild, with an optimised renderer. Use --release to judge smoothness.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 3
 
 [package.metadata.android]
 package = "it.mtreconsulting.devkit"
 apk_name = "devkit"
-label = "DevKit"
+label = "@string/app_name"
 resources = "res"
 target_archs = ["arm64-v8a", "x86_64"]
 
@@ -62,13 +57,13 @@ min_sdk_version = 26
 target_sdk_version = 35
 
 [package.metadata.android.application]
-label = "DevKit"
+label = "@string/app_name"
 icon = "@mipmap/ic_launcher"
 round_icon = "@mipmap/ic_launcher_round"
 extract_native_libs = true
 
-[package.metadata.android.activity]
-window_soft_input_mode = "adjustResize"
-
 [package.metadata.android.application.activity]
 window_soft_input_mode = "adjustResize"
+# Slint handles these itself; without them Android restarts the app, for example when the
+# system switches between light and dark.
+config_changes = "orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale|layoutDirection|locale"

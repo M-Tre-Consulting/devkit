@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { ChipScroller, Chip, Field, Notice, ToolPage, ValueRows } from "../../components/kit.slint";
+import { NetworkApi } from "../../api/network.slint";
+import { RowsResult } from "../../api/common.slint";
+
+export component SubnetScreen inherits ToolPage {
+    tool_id: 1;
+    property <string> address: "192.168.1.0/24";
+    property <RowsResult> result: NetworkApi.subnet(root.address);
+    prefill(text, mode) => { root.address = text; }
+
+    Field {
+        label: @tr("IPv4 address with prefix or mask");
+        placeholder: "10.0.0.0/8";
+        text <=> root.address;
+    }
+    ChipScroller {
+        for preset in ["10.0.0.0/8", "172.16.0.0/12", "192.168.1.0/24", "192.168.1.64/28", "10.0.0.0/31"] : Chip {
+            text: preset;
+            selected: preset == root.address;
+            clicked => { root.address = preset; }
+        }
+    }
+    if root.address != "" && root.result.error != "" : Notice { text: root.result.error; }
+    if root.result.rows.length > 0 : ValueRows {
+        rows: root.result.rows;
+        highlight: 0;
+    }
+}

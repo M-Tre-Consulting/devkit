@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Theme, Icons, App, EmptyState, Group, Label, PageScroll, Tap } from "../components/kit.slint";
+import { ToolInfo } from "../api/app.slint";
+import { ToolRow } from "../components/tool_card.slint";
+
+export component ScreenTitle inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> action;
+    callback action_clicked();
+    padding-left: 4px;
+    padding-bottom: 6px;
+    Text {
+        horizontal-stretch: 1;
+        text: root.text;
+        color: Theme.on_surface;
+        font-family: Theme.font;
+        font-size: 32px;
+        font-weight: 700;
+    }
+    if root.action != "" : VerticalLayout {
+        alignment: center;
+        Tap {
+            width: label.preferred-width + 32px;
+            height: 40px;
+            corner: 20px;
+            pressed_corner: Theme.corner_small;
+            background: Theme.surface_container_highest;
+            name: root.action;
+            clicked => { root.action_clicked(); }
+            label := Label { text: root.action; font-size: 14px; }
+        }
+    }
+}
+
+component ToolListScreen inherits PageScroll {
+    in property <string> title;
+    in property <[ToolInfo]> tools;
+    in property <image> empty_icon;
+    in property <string> empty_title;
+    in property <string> empty_text;
+    callback clear();
+    top_space: App.inset_top + 18px;
+    bottom_space: 32px;
+    ScreenTitle {
+        text: root.title;
+        action: root.tools.length > 0 ? @tr("Clear") : "";
+        action_clicked => { root.clear(); }
+    }
+    if root.tools.length == 0 : EmptyState {
+        min-height: root.height * 0.55;
+        icon: root.empty_icon;
+        title: root.empty_title;
+        text: root.empty_text;
+    }
+    if root.tools.length > 0 : Group {
+        for tool[i] in root.tools : ToolRow {
+            first: i == 0;
+            last: i == root.tools.length - 1;
+            tool: tool;
+        }
+    }
+}
+
+export component RecentScreen inherits ToolListScreen {
+    title: @tr("Recent");
+    tools: App.recents;
+    empty_icon: Icons.history;
+    empty_title: @tr("Nothing here yet");
+    empty_text: @tr("Tools you open show up here, newest first.");
+    clear => { App.clear_recents(); }
+}
+
+export component FavoritesScreen inherits ToolListScreen {
+    title: @tr("Favorites");
+    tools: App.favorites;
+    empty_icon: Icons.star;
+    empty_title: @tr("No favorites yet");
+    empty_text: @tr("Tap the star at the top of a tool to keep it here.");
+    clear => { App.clear_favorites(); }
+}

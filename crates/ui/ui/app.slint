@@ -1,0 +1,282 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme, Icons, App, Body, Glyph, Label } from "components/kit.slint";
+import { HomeScreen } from "screens/home.slint";
+import { RecentScreen, FavoritesScreen } from "screens/lists.slint";
+import { SettingsScreen } from "screens/settings.slint";
+import { AboutScreen } from "screens/about.slint";
+import { WelcomeScreen } from "screens/welcome.slint";
+import { SubnetScreen } from "tools/network/subnet.slint";
+import { HashScreen } from "tools/security/hash.slint";
+import { Base64Screen } from "tools/data/base64.slint";
+import { UuidScreen } from "tools/security/uuid.slint";
+import { TimestampScreen } from "tools/text/timestamp.slint";
+import { RegexScreen } from "tools/text/regex.slint";
+import { JsonYamlScreen } from "tools/data/json_yaml.slint";
+import { CronScreen } from "tools/text/cron.slint";
+import { GzipScreen } from "tools/data/gzip.slint";
+import { FormatterScreen } from "tools/data/formatter.slint";
+import { ChmodScreen } from "tools/security/chmod.slint";
+import { ColorScreen } from "tools/design/color.slint";
+import { ContrastScreen } from "tools/design/contrast.slint";
+import { JwtScreen } from "tools/security/jwt.slint";
+import { DiffScreen } from "tools/text/diff.slint";
+import { QrCodeScreen } from "tools/design/qrcode.slint";
+import { HttpScreen } from "tools/network/http.slint";
+import { LanScreen } from "tools/network/lan.slint";
+import { TlsScreen } from "tools/network/tls.slint";
+import { NumberScreen } from "tools/data/number.slint";
+import { PasswordScreen } from "tools/security/password.slint";
+import { UrlScreen } from "tools/data/url.slint";
+import { ToolkitScreen } from "tools/text/toolkit.slint";
+import { DnsScreen } from "tools/network/dns.slint";
+import { EncoderScreen } from "tools/data/encoder.slint";
+import { ReferenceScreen } from "tools/network/reference.slint";
+
+// Everything src/ talks to.
+export { Theme, App }
+export * from "api/api.slint";
+
+/// Maps a catalog ID to its screen. Only the open tool is instantiated.
+component ToolHost inherits Rectangle {
+    in property <int> id;
+    if root.id == 1 : SubnetScreen { }
+    if root.id == 2 : HashScreen { }
+    if root.id == 3 : Base64Screen { }
+    if root.id == 4 : UuidScreen { }
+    if root.id == 5 : TimestampScreen { }
+    if root.id == 6 : RegexScreen { }
+    if root.id == 7 : JsonYamlScreen { }
+    if root.id == 8 : CronScreen { }
+    if root.id == 9 : GzipScreen { }
+    if root.id == 10 : FormatterScreen { }
+    if root.id == 11 : ChmodScreen { }
+    if root.id == 12 : ColorScreen { }
+    if root.id == 13 : ContrastScreen { }
+    if root.id == 14 : JwtScreen { }
+    if root.id == 15 : DiffScreen { }
+    if root.id == 16 : QrCodeScreen { }
+    if root.id == 17 : HttpScreen { }
+    if root.id == 18 : LanScreen { }
+    if root.id == 19 : TlsScreen { }
+    if root.id == 20 : NumberScreen { }
+    if root.id == 21 : PasswordScreen { }
+    if root.id == 22 : UrlScreen { }
+    if root.id == 23 : ToolkitScreen { }
+    if root.id == 24 : DnsScreen { }
+    if root.id == 25 : EncoderScreen { }
+    if root.id == 26 : ReferenceScreen { }
+}
+
+component NavItem inherits TouchArea {
+    in property <image> icon;
+    in property <string> text;
+    in property <bool> selected;
+    property <float> grown: root.selected ? 1 : 0;
+    animate grown { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        y: 6px;
+        width: 56px * max(0, root.grown);
+        height: 32px;
+        border-radius: 16px;
+        background: Theme.secondary_container;
+    }
+    Rectangle {
+        y: 6px;
+        width: 56px;
+        height: 32px;
+        border-radius: 16px;
+        background: Theme.on_surface.with-alpha(root.pressed ? 10% : 0%);
+    }
+    Glyph { y: 10px; source: root.icon; colorize: root.selected ? Theme.on_secondary_container : Theme.on_surface_variant; }
+    Label {
+        y: 41px;
+        text: root.text;
+        font-size: 12px;
+        font-weight: root.selected ? 700 : 500;
+        color: root.selected ? Theme.secondary : Theme.on_surface_variant;
+    }
+}
+
+/// Flexible navigation bar.
+component NavBar inherits Rectangle {
+    height: 64px + App.inset_bottom;
+    background: Theme.surface_container_high;
+    property <length> bar: min(root.width, 560px);
+    TouchArea { }
+    for item[i] in [
+        { icon: Icons.home, text: @tr("Home") },
+        { icon: Icons.history, text: @tr("Recent") },
+        { icon: Icons.star, text: @tr("Favorites") },
+        { icon: Icons.settings, text: @tr("Settings") },
+    ] : NavItem {
+        x: (root.width - root.bar) / 2 + i * root.bar / 4;
+        y: 0px;
+        width: root.bar / 4;
+        height: 64px;
+        icon: item.icon;
+        text: item.text;
+        selected: App.tab == i;
+        clicked => { App.switch_tab(i); }
+    }
+}
+
+/// A destination of the navigation bar. It settles into place when shown.
+component Tab inherits Rectangle {
+    property <float> arrived: 0;
+    animate arrived { duration: Motion.default_spatial; easing: Motion.default_spatial_spring; }
+    init => { root.arrived = 1; }
+    x: 0px;
+    y: (1 - root.arrived) * 28px;
+    width: 100%;
+    height: 100%;
+    @children
+}
+
+/// An opaque page that slides in from the right. `covering` is true once it hides what is below,
+/// which then stops being drawn. Only positions are animated, so a frame costs two screens at most.
+component Slide inherits Rectangle {
+    in property <bool> open;
+    out property <float> progress: root.open ? 1 : 0;
+    animate progress { duration: Motion.default_spatial; easing: spring(0); }
+    out property <bool> covering: root.progress > 0.9995;
+    out property <bool> showing: root.progress > 0.0005;
+    x: max(0, 1 - root.progress) * self.width;
+    visible: root.showing;
+    background: Theme.page;
+    TouchArea { }
+    @children
+}
+
+export component AppWindow inherits Window {
+    title: "DevKit";
+    preferred-width: 412px;
+    preferred-height: 892px;
+    min-width: 320px;
+    background: Theme.page;
+    default-font-family: Theme.font;
+
+    // Insets reported by the window; the fallbacks cover the first frames on Android.
+    in property <length> fallback_inset_top;
+    in property <length> fallback_inset_bottom;
+    property <length> top_inset: root.safe-area-insets.top > 0 ? root.safe-area-insets.top : root.fallback_inset_top;
+    property <length> bottom_inset: root.safe-area-insets.bottom > 0 ? root.safe-area-insets.bottom : root.fallback_inset_bottom;
+    property <bool> keyboard: root.virtual-keyboard-size.height > 20px;
+    changed top_inset => { App.inset_top = root.top_inset; }
+    changed bottom_inset => { App.inset_bottom = root.bottom_inset; }
+    property <bool> dark: Theme.dark;
+    changed dark => { App.dark_changed(root.dark); }
+    property <int> focus_key: App.focus_release + App.tab * 1000003 + (App.tool_open ? 500009 : 0) + (App.about_open ? 250007 : 0);
+    changed focus_key => { keys.focus(); }
+    changed keyboard => { App.keyboard_open = root.keyboard; }
+    init => {
+        App.inset_top = root.top_inset;
+        App.inset_bottom = root.bottom_inset;
+        App.dark_changed(root.dark);
+        keys.focus();
+    }
+
+    // The most recent tool stays loaded after closing, for its closing animation and its contents.
+    in-out property <int> loaded_tool;
+    property <bool> about_loaded: App.about_open || about_layer.showing;
+
+    // Key events that no text field used arrive here, including Android's back gesture.
+    keys := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if event.text == Key.Back || event.text == Key.Escape {
+                self.went_back = App.back();
+                return self.went_back ? accept : reject;
+            }
+            return reject;
+        }
+        // Older Android versions send the release separately and close the app if it is unused.
+        key-released(event) => {
+            return event.text == Key.Back && self.went_back ? accept : reject;
+        }
+        property <bool> went_back;
+
+        Rectangle {
+            // Pushed aside a little by the page that slides over it.
+            x: -0.18 * self.width * max(tool_layer.progress, about_layer.progress);
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            visible: !tool_layer.covering && !about_layer.covering && !App.welcome_open;
+
+            content := Rectangle {
+                x: 0px;
+                y: 0px;
+                width: 100%;
+                height: parent.height - (App.keyboard_open ? 0px : nav.height);
+                if App.tab == 0 : Tab { HomeScreen { } }
+                if App.tab == 1 : Tab { RecentScreen { } }
+                if App.tab == 2 : Tab { FavoritesScreen { } }
+                if App.tab == 3 : Tab { SettingsScreen { } }
+            }
+
+            // Keeps the status bar readable while content scrolls below it.
+            Rectangle { x: 0px; y: 0px; width: 100%; height: App.inset_top; background: Theme.page; }
+
+            nav := NavBar {
+                visible: !App.keyboard_open;
+                x: 0px;
+                y: parent.height - self.height;
+                width: 100%;
+            }
+        }
+
+        tool_layer := Slide {
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            open: App.tool_open;
+            ToolHost { id: root.loaded_tool; }
+        }
+
+        about_layer := Slide {
+            y: 0px;
+            width: root.width;
+            height: root.height;
+            open: App.about_open;
+            if root.about_loaded : AboutScreen { }
+        }
+
+        if App.welcome_open : WelcomeScreen { }
+    }
+
+    if App.status_scrim : Rectangle {
+        y: 0px;
+        height: App.inset_top;
+        background: #00000059;
+    }
+
+    // Snackbar
+    if App.toast != "" : Rectangle {
+        property <length> raise: 0px;
+        animate raise { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+        init => { self.raise = 24px; }
+        x: 16px;
+        y: root.height - self.height - self.raise + 8px - (App.tool_open || App.about_open ? App.inset_bottom : 64px + App.inset_bottom);
+        width: min(message.preferred-width + 32px, root.width - 32px);
+        height: max(48px, message.preferred-height + 28px);
+        border-radius: Theme.corner_extra_small;
+        background: Theme.inverse_surface;
+        accessible-role: text;
+        accessible-label: App.toast;
+        message := Body {
+            x: 16px;
+            width: min(self.preferred-width, root.width - 64px);
+            text: App.toast;
+            color: Theme.inverse_on_surface;
+            wrap: word-wrap;
+        }
+    }
+}

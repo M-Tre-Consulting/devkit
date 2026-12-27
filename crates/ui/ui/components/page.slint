@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme } from "../theme/theme.slint";
+import { Icons } from "../theme/icons.slint";
+import { App } from "../api/app.slint";
+import { Body, Heading, IconButton } from "basics.slint";
+import { ToolIcon } from "tool_card.slint";
+
+/// Vertically scrolling, centred column. Uses the native Flickable physics, which Slint
+/// advances from the display's vsync.
+export component PageScroll inherits Rectangle {
+    in property <length> content_limit: 720px;
+    in property <length> top_space: 8px;
+    in property <length> bottom_space: App.inset_bottom + 32px;
+    in property <length> spacing: Theme.gap;
+    out property <length> scrolled: -flick.content-y;
+
+    flick := Flickable {
+        content-width: self.width;
+        // Room to scroll any field above the keyboard, without resizing the page.
+        content-height: column.preferred-height + (App.keyboard_open ? 340px : 0px);
+
+        column := VerticalLayout {
+            x: (parent.width - self.width) / 2;
+            y: 0px;
+            width: min(root.width, root.content_limit);
+            height: self.preferred-height;
+            padding-left: Theme.margin;
+            padding-right: Theme.margin;
+            padding-top: root.top_space;
+            padding-bottom: root.bottom_space;
+            spacing: root.spacing;
+            @children
+        }
+    }
+
+    if flick.content-height > root.height : Rectangle {
+        x: root.width - 5px;
+        y: (-flick.content-y / flick.content-height) * root.height;
+        width: 3px;
+        height: max(32px, root.height * (root.height / flick.content-height));
+        border-radius: 1.5px;
+        background: Theme.outline_variant;
+    }
+}
+
+/// Base of every tool screen: app bar with back and favorite, a large title that scrolls away
+/// and a column of content. Set `tool_id`, put the controls inside, and handle `prefill` if
+/// Smart Paste can fill it.
+export component ToolPage inherits Rectangle {
+    in property <int> tool_id;
+    callback prefill(string, int);
+    background: Theme.page;
+
+    property <int> pending: App.prefill_tool == root.tool_id ? App.prefill_seq : 0;
+    property <bool> collapsed: scroll.scrolled > 64px;
+    function apply_prefill() {
+        if root.pending > 0 {
+            root.prefill(App.prefill_text, App.prefill_mode);
+        }
+    }
+    init => { root.apply_prefill(); }
+    changed pending => { root.apply_prefill(); }
+
+    VerticalLayout {
+        padding-top: App.inset_top;
+
+        HorizontalLayout {
+            height: 64px;
+            padding: 8px;
+            spacing: 4px;
+
+            IconButton {
+                name: @tr("Back");
+                icon: Icons.arrow_back;
+                tint: Theme.on_surface;
+                container: Theme.surface_container_highest;
+                clicked => { App.back(); }
+            }
+
+            Heading {
+                horizontal-stretch: 1;
+                text: App.tool.title;
+                font-size: 20px;
+                color: root.collapsed ? Theme.on_surface : Theme.on_surface.with-alpha(0%);
+                animate color { duration: Motion.default_effects; easing: Motion.effects_spring; }
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            IconButton {
+                name: App.tool.is_favorite ? @tr("Remove from favorites") : @tr("Add to favorites");
+                icon: App.tool.is_favorite ? Icons.star : Icons.star_outline;
+                selected: App.tool.is_favorite;
+                container: App.tool.is_favorite ? Theme.tertiary_container : Theme.surface_container_highest;
+                tint: App.tool.is_favorite ? Theme.on_tertiary_container : Theme.on_surface_variant;
+                clicked => { App.toggle_favorite(App.tool.id); }
+            }
+        }
+
+        scroll := PageScroll {
+            vertical-stretch: 1;
+            clip: true;
+
+            HorizontalLayout {
+                padding-bottom: 8px;
+                spacing: 16px;
+                VerticalLayout {
+                    alignment: center;
+                    ToolIcon {
+                        size: 64px;
+                        tool: App.tool.id;
+                        category: App.tool.category;
+                    }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Text {
+                        text: App.tool.title;
+                        color: Theme.on_surface;
+                        font-family: Theme.font;
+                        font-size: 28px;
+                        font-weight: 700;
+                        wrap: word-wrap;
+                    }
+                    Body {
+                        text: App.tool.description;
+                        color: Theme.on_surface_variant;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            @children
+        }
+    }
+}

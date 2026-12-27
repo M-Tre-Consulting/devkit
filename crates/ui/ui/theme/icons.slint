@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+/// Icon registry: Material Symbols Rounded (Apache-2.0).
+export global Icons {
+    out property <image> add: @image-url("../icons/add.svg");
+    out property <image> admin_panel_settings: @image-url("../icons/admin_panel_settings.svg");
+    out property <image> api: @image-url("../icons/api.svg");
+    out property <image> arrow_back: @image-url("../icons/arrow_back.svg");
+    out property <image> arrow_forward: @image-url("../icons/arrow_forward.svg");
+    out property <image> auto_awesome: @image-url("../icons/auto_awesome.svg");
+    out property <image> bolt: @image-url("../icons/bolt.svg");
+    out property <image> brush: @image-url("../icons/brush.svg");
+    out property <image> build: @image-url("../icons/build.svg");
+    out property <image> cancel: @image-url("../icons/cancel.svg");
+    out property <image> casino: @image-url("../icons/casino.svg");
+    out property <image> check: @image-url("../icons/check.svg");
+    out property <image> check_circle: @image-url("../icons/check_circle.svg");
+    out property <image> chevron_right: @image-url("../icons/chevron_right.svg");
+    out property <image> close: @image-url("../icons/close.svg");
+    out property <image> code: @image-url("../icons/code.svg");
+    out property <image> content_copy: @image-url("../icons/content_copy.svg");
+    out property <image> content_paste: @image-url("../icons/content_paste.svg");
+    out property <image> content_paste_go: @image-url("../icons/content_paste_go.svg");
+    out property <image> contrast: @image-url("../icons/contrast.svg");
+    out property <image> dark_mode: @image-url("../icons/dark_mode.svg");
+    out property <image> data_array: @image-url("../icons/data_array.svg");
+    out property <image> data_object: @image-url("../icons/data_object.svg");
+    out property <image> database: @image-url("../icons/database.svg");
+    out property <image> delete: @image-url("../icons/delete.svg");
+    out property <image> difference: @image-url("../icons/difference.svg");
+    out property <image> dns: @image-url("../icons/dns.svg");
+    out property <image> download: @image-url("../icons/download.svg");
+    out property <image> error: @image-url("../icons/error.svg");
+    out property <image> event_repeat: @image-url("../icons/event_repeat.svg");
+    out property <image> expand_less: @image-url("../icons/expand_less.svg");
+    out property <image> expand_more: @image-url("../icons/expand_more.svg");
+    out property <image> fingerprint: @image-url("../icons/fingerprint.svg");
+    out property <image> folder_zip: @image-url("../icons/folder_zip.svg");
+    out property <image> format_indent_increase: @image-url("../icons/format_indent_increase.svg");
+    out property <image> grid_view: @image-url("../icons/grid_view.svg");
+    out property <image> history: @image-url("../icons/history.svg");
+    out property <image> home: @image-url("../icons/home.svg");
+    out property <image> home_outline: @image-url("../icons/home_outline.svg");
+    out property <image> hub: @image-url("../icons/hub.svg");
+    out property <image> info: @image-url("../icons/info.svg");
+    out property <image> key: @image-url("../icons/key.svg");
+    out property <image> lan: @image-url("../icons/lan.svg");
+    out property <image> light_mode: @image-url("../icons/light_mode.svg");
+    out property <image> link: @image-url("../icons/link.svg");
+    out property <image> menu_book: @image-url("../icons/menu_book.svg");
+    out property <image> notes: @image-url("../icons/notes.svg");
+    out property <image> open_in_new: @image-url("../icons/open_in_new.svg");
+    out property <image> palette: @image-url("../icons/palette.svg");
+    out property <image> password: @image-url("../icons/password.svg");
+    out property <image> pin: @image-url("../icons/pin.svg");
+    out property <image> qr_code_2: @image-url("../icons/qr_code_2.svg");
+    out property <image> radar: @image-url("../icons/radar.svg");
+    out property <image> refresh: @image-url("../icons/refresh.svg");
+    out property <image> regular_expression: @image-url("../icons/regular_expression.svg");
+    out property <image> remove: @image-url("../icons/remove.svg");
+    out property <image> schedule: @image-url("../icons/schedule.svg");
+    out property <image> science: @image-url("../icons/science.svg");
+    out property <image> search: @image-url("../icons/search.svg");
+    out property <image> settings: @image-url("../icons/settings.svg");
+    out property <image> settings_outline: @image-url("../icons/settings_outline.svg");
+    out property <image> shield: @image-url("../icons/shield.svg");
+    out property <image> speed: @image-url("../icons/speed.svg");
+    out property <image> star: @image-url("../icons/star.svg");
+    out property <image> star_outline: @image-url("../icons/star_outline.svg");
+    out property <image> swap_vert: @image-url("../icons/swap_vert.svg");
+    out property <image> tag: @image-url("../icons/tag.svg");
+    out property <image> text_fields: @image-url("../icons/text_fields.svg");
+    out property <image> tune: @image-url("../icons/tune.svg");
+    out property <image> upload: @image-url("../icons/upload.svg");
+    out property <image> verified_user: @image-url("../icons/verified_user.svg");
+    out property <image> warning: @image-url("../icons/warning.svg");
+
+    /// Icon of a tool, by catalog ID.
+    public pure function tool(id: int) -> image {
+        if id == 1 { return root.lan; }
+        if id == 2 { return root.tag; }
+        if id == 3 { return root.data_array; }
+        if id == 4 { return root.fingerprint; }
+        if id == 5 { return root.schedule; }
+        if id == 6 { return root.regular_expression; }
+        if id == 7 { return root.data_object; }
+        if id == 8 { return root.event_repeat; }
+        if id == 9 { return root.folder_zip; }
+        if id == 10 { return root.format_indent_increase; }
+        if id == 11 { return root.admin_panel_settings; }
+        if id == 12 { return root.palette; }
+        if id == 13 { return root.contrast; }
+        if id == 14 { return root.key; }
+        if id == 15 { return root.difference; }
+        if id == 16 { return root.qr_code_2; }
+        if id == 17 { return root.api; }
+        if id == 18 { return root.radar; }
+        if id == 19 { return root.verified_user; }
+        if id == 20 { return root.pin; }
+        if id == 21 { return root.password; }
+        if id == 22 { return root.link; }
+        if id == 23 { return root.text_fields; }
+        if id == 24 { return root.dns; }
+        if id == 25 { return root.code; }
+        if id == 26 { return root.menu_book; }
+        return root.build;
+    }
+
+    /// Icon of a category, matching `Tone`.
+    public pure function category(id: int) -> image {
+        if id == 0 { return root.hub; }
+        if id == 1 { return root.shield; }
+        if id == 2 { return root.database; }
+        if id == 3 { return root.text_fields; }
+        return root.brush;
+    }
+}

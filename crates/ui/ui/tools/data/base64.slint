@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Group, Editor, Notice, Output, Segments, ToggleRow, ToolPage } from "../../components/kit.slint";
+import { DataApi } from "../../api/data.slint";
+import { TextResult } from "../../api/common.slint";
+
+export component Base64Screen inherits ToolPage {
+    tool_id: 3;
+    property <int> mode; // encode, decode
+    property <string> input;
+    property <bool> url_safe;
+    property <bool> pad: true;
+    property <TextResult> result;
+    function update() {
+        root.result = root.input != "" ? DataApi.base64(root.input, root.mode == 0, root.url_safe, root.pad) : { };
+    }
+    prefill(text, mode) => {
+        root.input = text;
+        root.mode = mode;
+        root.update();
+    }
+
+    Segments {
+        items: [@tr("Encode"), @tr("Decode")];
+        index <=> root.mode;
+        changed => {
+            // Continue from the previous result, so switching back and forth round-trips.
+            if root.result.text != "" { root.input = root.result.text; }
+            root.update();
+        }
+    }
+    Editor {
+        label: root.mode == 0 ? @tr("Text") : "Base64";
+        placeholder: root.mode == 0 ? @tr("Type or paste text") : "SGVsbG8=";
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    Output { label: root.mode == 0 ? "Base64" : @tr("Text"); text: root.result.text; }
+    Group {
+        ToggleRow { first: true; last: root.mode == 1; text: @tr("URL-safe alphabet"); detail: @tr("Uses - and _ instead of + and /"); checked <=> root.url_safe; toggled => { root.update(); } }
+        if root.mode == 0 : ToggleRow { last: true; text: @tr("Padding"); detail: @tr("Ends with = to a multiple of four"); checked <=> root.pad; toggled => { root.update(); } }
+    }
+}

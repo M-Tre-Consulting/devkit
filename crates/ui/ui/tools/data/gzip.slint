@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Editor, Notice, Output, Segments, Stat, Theme, ToolPage } from "../../components/kit.slint";
+import { DataApi, GzipResult } from "../../api/data.slint";
+
+export component GzipScreen inherits ToolPage {
+    tool_id: 9;
+    property <int> mode; // compress, decompress
+    property <string> input;
+    property <GzipResult> result;
+    function update() { root.result = root.input != "" ? DataApi.gzip(root.input, root.mode == 0) : { }; }
+    prefill(text, mode) => {
+        root.input = text;
+        root.mode = mode;
+        root.update();
+    }
+
+    Segments {
+        items: [@tr("Compress"), @tr("Decompress")];
+        index <=> root.mode;
+        changed => {
+            if root.result.text != "" { root.input = root.result.text; }
+            root.update();
+        }
+    }
+    Editor {
+        label: root.mode == 0 ? @tr("Text") : @tr("GZip as Base64");
+        placeholder: root.mode == 0 ? @tr("Type or paste text") : "H4sIAAAA…";
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    if root.result.text != "" : HorizontalLayout {
+        spacing: 8px;
+        Stat { value: root.result.original; caption: @tr("before"); }
+        Stat { value: root.result.processed; caption: @tr("after"); }
+        Stat { value: root.result.change; caption: @tr("change"); tint: Theme.primary; }
+    }
+    Output { label: root.mode == 0 ? @tr("GZip as Base64") : @tr("Text"); text: root.result.text; }
+}

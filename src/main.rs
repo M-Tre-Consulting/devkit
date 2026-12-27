@@ -2,5 +2,5 @@
 // Copyright 2026 M-Tre Consulting
 
 fn main() -> Result<(), slint::PlatformError> {
-    devkit::app::run()
+    devkit::run()
 }

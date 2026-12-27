@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme } from "../theme/theme.slint";
+import { Icons } from "../theme/icons.slint";
+import { App } from "../api/app.slint";
+
+// GPU budget. These rules keep frames cheap on Mali and PowerVR, where Slint repaints the
+// whole window every frame:
+//  - never animate `opacity` on something with children (each one is an offscreen layer),
+//  - never combine `clip` with `border-radius`, and avoid drop shadows,
+//  - animate positions, corners and colours; sizes only outside of layouts.
+
+/// Body medium.
+export component Body inherits Text {
+    color: Theme.on_surface;
+    font-family: Theme.font;
+    font-size: 14px;
+}
+
+/// Label medium.
+export component Label inherits Text {
+    color: Theme.on_surface_variant;
+    font-family: Theme.font;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+/// Title medium, emphasized.
+export component Heading inherits Text {
+    color: Theme.on_surface;
+    font-family: Theme.font;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+export component Mono inherits Text {
+    color: Theme.on_surface;
+    font-family: Theme.mono;
+    font-size: 14px;
+    wrap: char-wrap;
+}
+
+export component Glyph inherits Image {
+    in property <length> size: 24px;
+    width: root.size;
+    height: root.size;
+    colorize: Theme.on_surface_variant;
+}
+
+/// Pressable surface with a state layer. Corners morph from `corner` to `pressed_corner`.
+export component Tap inherits Rectangle {
+    in property <bool> enabled: true;
+    in property <color> ink: Theme.on_surface;
+    in property <string> name;
+    in property <length> corner: Theme.corner_large;
+    in property <length> pressed_corner: root.corner;
+    out property <bool> pressed: area.pressed;
+    callback clicked();
+
+    property <length> rounding: area.pressed ? root.pressed_corner : root.corner;
+    animate rounding { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+    border-top-left-radius: root.rounding;
+    border-top-right-radius: root.rounding;
+    border-bottom-left-radius: root.rounding;
+    border-bottom-right-radius: root.rounding;
+
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { area.clicked(); }
+
+    area := TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        clicked => {
+            App.focus_release += 1;
+            root.clicked();
+        }
+    }
+
+    @children
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        border-top-left-radius: root.border-top-left-radius;
+        border-top-right-radius: root.border-top-right-radius;
+        border-bottom-left-radius: root.border-bottom-left-radius;
+        border-bottom-right-radius: root.border-bottom-right-radius;
+        background: root.ink.with-alpha(area.pressed ? 10% : area.has-hover ? 8% : 0%);
+        animate background { duration: Motion.fast_effects; easing: Motion.effects_spring; }
+    }
+}
+
+/// Item of a segmented list: large corners at the ends of the group, extra small ones between
+/// items, large everywhere while pressed. Stack them in a `Group`.
+export component Segment inherits Tap {
+    in property <bool> first;
+    in property <bool> last;
+    in property <bool> round: self.pressed;
+    in property <length> outer: Theme.corner_large_increased;
+    in property <length> inner: Theme.corner_extra_small;
+    property <length> top: root.round || root.first ? root.outer : root.inner;
+    property <length> bottom: root.round || root.last ? root.outer : root.inner;
+    animate top, bottom { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+    background: Theme.surface_bright;
+    border-top-left-radius: root.top;
+    border-top-right-radius: root.top;
+    border-bottom-left-radius: root.bottom;
+    border-bottom-right-radius: root.bottom;
+}
+
+export component Group inherits VerticalLayout {
+    spacing: 2px;
+}
+
+/// 40px icon button in a 48px target. `selected` morphs the round container to a square.
+export component IconButton inherits TouchArea {
+    in property <string> name;
+    in property <image> icon;
+    in property <color> tint: Theme.on_surface_variant;
+    in property <color> container: transparent;
+    in property <length> size: 24px;
+    in property <bool> selected;
+    width: 48px;
+    height: 48px;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        width: 40px;
+        height: 40px;
+        border-radius: root.pressed ? Theme.corner_small : root.selected ? Theme.corner_medium : 20px;
+        background: root.container;
+        animate border-radius { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
+        animate background { duration: Motion.default_effects; easing: Motion.effects_spring; }
+        Rectangle {
+            border-radius: parent.border-radius;
+            background: root.tint.with-alpha(root.pressed ? 12% : root.has-hover ? 8% : 0%);
+        }
+        Glyph {
+            source: root.icon;
+            colorize: root.tint;
+            size: root.size;
+        }
+    }
+}
+
+export component Badge inherits Rectangle {
+    in property <string> text;
+    in property <color> tint: Theme.on_surface_variant;
+    height: 24px;
+    width: label.preferred-width + 18px;
+    border-radius: 12px;
+    background: root.tint.with-alpha(15%);
+
+    label := Label {
+        x: 9px;
+        height: 100%;
+        text: root.text;
+        color: root.tint;
+        font-size: 12px;
+        vertical-alignment: center;
+    }
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.outline_variant;
+}
+
+export component Card inherits Rectangle {
+    background: Theme.surface_bright;
+    border-radius: Theme.corner_large_increased;
+}
+
+export component SectionTitle inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> trailing;
+    padding-top: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
+
+    Label {
+        text: root.text;
+        color: Theme.primary;
+        font-size: 14px;
+        font-weight: 700;
+        horizontal-stretch: 1;
+    }
+
+    if root.trailing != "" : Label {
+        text: root.trailing;
+        vertical-alignment: center;
+    }
+}
+
+/// The shape-morphing indeterminate progress indicator.
+export component LoadingIndicator inherits Rectangle {
+    in property <color> tint: Theme.primary;
+    width: 38px;
+    height: 38px;
+    accessible-role: progress-indicator;
+    accessible-label: @tr("Loading");
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        fill: root.tint;
+        stroke-width: 0px;
+        commands: App.loading_shape(animation-tick() / 1ms);
+    }
+}
+
+/// Medium button: a pill whose corners tighten while pressed.
+export component Button inherits Tap {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> primary: true;
+    in property <bool> busy;
+    property <color> content: !root.enabled ? Theme.on_surface_variant : root.primary ? Theme.on_primary : Theme.on_secondary_container;
+    name: root.text;
+    height: 56px;
+    min-width: row.preferred-width;
+    corner: 28px;
+    pressed_corner: Theme.corner_medium;
+    ink: root.content;
+    background: !root.enabled ? Theme.on_surface.with-alpha(10%) : root.primary ? Theme.primary : Theme.secondary_container;
+    animate background { duration: Motion.default_effects; easing: Motion.effects_spring; }
+
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        padding-left: 24px;
+        padding-right: 24px;
+
+        if root.busy : VerticalLayout {
+            alignment: center;
+            LoadingIndicator { }
+        }
+
+        if root.icon.width > 0 && !root.busy : VerticalLayout {
+            alignment: center;
+            Glyph {
+                source: root.icon;
+                colorize: root.content;
+            }
+        }
+
+        Heading {
+            text: root.text;
+            color: root.content;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+/// Inline message. `kind`: 0 = error, 1 = success, 2 = warning, 3 = information.
+export component Notice inherits Rectangle {
+    in property <string> text;
+    in property <int> kind: 0;
+    property <color> content: root.kind == 0 ? Theme.on_error_container
+        : root.kind == 1 ? Theme.scheme.success.on_container
+        : root.kind == 2 ? Theme.scheme.warning.on_container
+        : Theme.on_secondary_container;
+    border-radius: Theme.corner_large_increased;
+    background: root.kind == 0 ? Theme.error_container
+        : root.kind == 1 ? Theme.scheme.success.container
+        : root.kind == 2 ? Theme.scheme.warning.container
+        : Theme.secondary_container;
+
+    HorizontalLayout {
+        padding: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: start;
+            Glyph {
+                source: root.kind == 0 ? Icons.error : root.kind == 1 ? Icons.check_circle : root.kind == 2 ? Icons.warning : Icons.info;
+                colorize: root.content;
+            }
+        }
+
+        Body {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: root.content;
+            font-weight: 500;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+}

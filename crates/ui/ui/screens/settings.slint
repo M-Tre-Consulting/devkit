@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Theme, Icons, App, Body, ChipRow, Glyph, Group, Label, PageScroll, SectionTitle, Segment, Segments, ToggleRow } from "../components/kit.slint";
+import { ScreenTitle } from "lists.slint";
+
+component LinkRow inherits Segment {
+    in property <image> icon;
+    in property <string> text;
+    in property <string> detail;
+    name: root.text;
+    min-height: 72px;
+    HorizontalLayout {
+        padding: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 14px;
+        VerticalLayout { alignment: center; Glyph { source: root.icon; } }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Body { text: root.text; font-size: 16px; }
+            Label { text: root.detail; font-weight: 400; wrap: word-wrap; }
+        }
+        VerticalLayout { alignment: center; Glyph { source: Icons.chevron_right; colorize: Theme.outline; size: 20px; } }
+    }
+}
+
+component Choice inherits Rectangle {
+    in property <string> text;
+    in property <string> detail;
+    in property <bool> first;
+    in property <bool> last;
+    background: Theme.surface_bright;
+    border-top-left-radius: root.first ? Theme.corner_large_increased : Theme.corner_extra_small;
+    border-top-right-radius: self.border-top-left-radius;
+    border-bottom-left-radius: root.last ? Theme.corner_large_increased : Theme.corner_extra_small;
+    border-bottom-right-radius: self.border-bottom-left-radius;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        Body { text: root.text; font-size: 16px; }
+        @children
+        if root.detail != "" : Label { text: root.detail; font-size: 13px; font-weight: 400; wrap: word-wrap; }
+    }
+}
+
+export component SettingsScreen inherits PageScroll {
+    top_space: App.inset_top + 18px;
+    bottom_space: 32px;
+    spacing: 8px;
+    ScreenTitle { text: @tr("Settings"); }
+
+    SectionTitle { text: @tr("Appearance"); }
+    Group {
+        Choice {
+            first: true; text: @tr("Theme");
+            Segments {
+                items: [@tr("System"), @tr("Light"), @tr("Dark")];
+                index: Theme.mode;
+                changed(i) => { App.set_theme_mode(i); }
+            }
+        }
+        ToggleRow {
+            last: !Theme.has_dynamic; text: @tr("Pure black");
+            detail: @tr("Dark theme with black surfaces, for OLED screens");
+            icon: Icons.contrast;
+            checked: Theme.pure_black;
+            toggled(on) => { App.set_pure_black(on); }
+        }
+        if Theme.has_dynamic : ToggleRow {
+            last: true; text: @tr("Wallpaper colors");
+            detail: @tr("Use the accent colors of your system theme");
+            icon: Icons.palette;
+            checked: Theme.dynamic;
+            toggled(on) => { App.set_dynamic_color(on); }
+        }
+    }
+
+    SectionTitle { text: @tr("Defaults"); }
+    Group {
+        Choice {
+            first: true; text: @tr("Hash algorithm");
+            ChipRow { items: ["MD5", "SHA-1", "SHA-256", "SHA-512", "BLAKE2b", "BLAKE3"]; index <=> App.hash_algorithm; changed(i) => { App.set_hash_algorithm(i); } }
+        }
+        Choice {
+            text: @tr("UUID version");
+            Segments { items: ["v1", "v4", "v7"]; index <=> App.uuid_version; changed(i) => { App.set_uuid_version(i); } }
+        }
+        Choice {
+            last: true; text: @tr("First timestamp format");
+            ChipRow { items: ["ISO 8601", "RFC 3339", "RFC 2822", "Unix", "Unix ms"]; index <=> App.timestamp_format; changed(i) => { App.set_timestamp_format(i); } }
+        }
+    }
+
+    SectionTitle { text: @tr("Performance"); }
+    Group {
+        ToggleRow {
+            first: true; text: @tr("Highest refresh rate");
+            detail: @tr("Ask the system for the fastest display mode. Turn it off if scrolling feels uneven.");
+            icon: Icons.speed;
+            checked <=> App.peak_refresh;
+            toggled(on) => { App.set_peak_refresh(on); }
+        }
+        Choice {
+            last: true; text: @tr("Graphics");
+            detail: @tr("In use: {}. Changes apply after a restart. Automatic picks Vulkan on Adreno GPUs and OpenGL ES everywhere else.", App.active_renderer);
+            Segments { items: [@tr("Automatic"), "Vulkan", "OpenGL"]; index <=> App.graphics_backend; changed(i) => { App.set_graphics_backend(i); } }
+        }
+    }
+
+    SectionTitle { text: @tr("Your data"); }
+    Group {
+        LinkRow { icon: Icons.upload; first: true; text: @tr("Export settings"); detail: @tr("Copy settings and favorites as JSON"); clicked => { App.export_backup(); } }
+        LinkRow { icon: Icons.download; text: @tr("Import settings"); detail: @tr("Restore them from the clipboard"); clicked => { App.import_backup(); } }
+        LinkRow { icon: Icons.info; last: true; text: @tr("About DevKit"); detail: @tr("Version {}, privacy and licenses", App.version); clicked => { App.open_about(); } }
+    }
+}

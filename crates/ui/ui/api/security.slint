@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { RowsResult, ListResult } from "common.slint";
+
+export struct HashResult {
+    hex: string,
+    base64: string,
+    error: string,
+}
+
+export struct JwtResult {
+    header: string,
+    payload: string,
+    signature: string,
+    algorithm: string,
+    status: int, // 0 = no expiry, 1 = valid, 2 = expired or not yet valid
+    status_text: string,
+    expires: string,
+    error: string,
+}
+
+export struct SecretResult {
+    value: string,
+    bits: int,
+    strength: int, // 0 = weak .. 3 = excellent
+    error: string,
+}
+
+/// Implemented in src/handlers/security.rs.
+export global SecurityApi {
+    callback hash(string, int) -> HashResult;
+    callback uuid(int, int, bool, bool) -> ListResult; // version, count, uppercase, hyphens
+    callback jwt(string) -> JwtResult;
+    callback chmod(int) -> RowsResult; // mode bits, 0..4095
+    callback chmod_parse(string) -> int; // -1 when invalid
+    callback secret(int, int, bool, bool, bool, bool) -> SecretResult; // kind, length, A-Z, 0-9, symbols, avoid look-alikes
+}

@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme, Tone, Icons, App, Body, Chip, ChipScroller, EmptyState, Glyph, Group, Heading, IconButton, Label, PageScroll, SectionTitle, Segment, Tap } from "../components/kit.slint";
+import { ToolGrid, ToolIcon } from "../components/tool_card.slint";
+
+component SearchBar inherits Rectangle {
+    height: 56px;
+    border-radius: 28px;
+    background: Theme.surface_bright;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: Theme.primary;
+    accessible-role: text-input;
+    accessible-label: @tr("Search tools");
+
+    TouchArea { clicked => { input.focus(); } }
+    Glyph { x: 16px; source: Icons.search; colorize: Theme.on_surface; }
+    if App.query == "" : Body {
+        x: 56px;
+        height: 100%;
+        text: @tr("Search tools");
+        color: Theme.on_surface_variant;
+        font-size: 16px;
+        vertical-alignment: center;
+    }
+    input := TextInput {
+        x: 56px;
+        width: parent.width - 56px - 56px;
+        height: 100%;
+        text <=> App.query;
+        single-line: true;
+        font-family: Theme.font;
+        font-size: 16px;
+        color: Theme.on_surface;
+        selection-background-color: Theme.primary.with-alpha(35%);
+        selection-foreground-color: Theme.on_surface;
+        vertical-alignment: center;
+        edited => { App.search(self.text); }
+        accepted => { self.clear-focus(); }
+    }
+    if App.query != "" : IconButton {
+        x: parent.width - 52px;
+        name: @tr("Clear");
+        icon: Icons.close;
+        clicked => {
+            App.clear_search();
+            input.clear-focus();
+        }
+    }
+}
+
+export component HomeScreen inherits Rectangle {
+    property <bool> browsing: App.query == "" && App.filter < 0;
+
+    PageScroll {
+        content_limit: 1100px;
+        top_space: App.inset_top + 20px;
+        bottom_space: 104px;
+
+        HorizontalLayout {
+            padding-left: 4px;
+            Text {
+                horizontal-stretch: 1;
+                text: "DevKit";
+                color: Theme.on_surface;
+                font-family: Theme.font;
+                font-size: 36px;
+                font-weight: 700;
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton { name: @tr("About"); icon: Icons.info; clicked => { App.open_about(); } }
+            }
+        }
+        SearchBar { }
+
+        // Smart Paste matches, or suggestions for text typed in the search bar
+        if App.suggestions.length > 0 : Group {
+            SectionTitle { padding-top: 4px; padding-bottom: 6px; text: @tr("Open with"); trailing: App.suggestion_source; }
+            for s[i] in App.suggestions : Segment {
+                first: i == 0;
+                last: i == App.suggestions.length - 1;
+                height: 68px;
+                name: s.title;
+                clicked => { App.open_suggestion(s.tool_id); }
+                background: i == 0 ? Theme.primary_container : Theme.surface_bright;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 16px;
+                    spacing: 14px;
+                    VerticalLayout { alignment: center; ToolIcon { size: 44px; tool: s.tool_id; category: s.category; } }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        Heading { text: s.title; color: i == 0 ? Theme.on_primary_container : Theme.on_surface; overflow: elide; }
+                        Label { text: s.kind; font-weight: 400; color: i == 0 ? Theme.on_primary_container : Theme.on_surface_variant; overflow: elide; }
+                    }
+                    VerticalLayout { alignment: center; Glyph { source: Icons.arrow_forward; colorize: i == 0 ? Theme.on_primary_container : Theme.on_surface_variant; } }
+                }
+            }
+        }
+
+        ChipScroller {
+            Chip { text: @tr("All"); selected: App.filter < 0; clicked => { App.set_filter(-1); } }
+            for id in 5 : Chip {
+                text: Tone.name(id);
+                icon: Icons.category(id);
+                container: Tone.container(id);
+                content: Tone.on_container(id);
+                selected: App.filter == id;
+                clicked => { App.set_filter(App.filter == id ? -1 : id); }
+            }
+        }
+
+        if root.browsing && App.recents.length > 0 : VerticalLayout {
+            spacing: 8px;
+            SectionTitle { padding-top: 4px; text: @tr("Jump back in"); }
+            ChipScroller {
+                height: 56px;
+                for tool in App.recents : Tap {
+                    width: line.preferred-width;
+                    height: 56px;
+                    corner: 28px;
+                    pressed_corner: Theme.corner_medium;
+                    background: Theme.surface_bright;
+                    name: tool.title;
+                    clicked => { App.open_tool(tool.id); }
+                    line := HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 20px;
+                        spacing: 10px;
+                        VerticalLayout { alignment: center; ToolIcon { size: 40px; tool: tool.id; category: tool.category; } }
+                        Body { text: tool.title; font-weight: 700; vertical-alignment: center; }
+                    }
+                }
+            }
+        }
+
+        if root.browsing : VerticalLayout {
+            spacing: 14px;
+            for section in App.sections : VerticalLayout {
+                spacing: 8px;
+                HorizontalLayout {
+                    padding-top: 6px;
+                    padding-left: 4px;
+                    padding-right: 4px;
+                    Heading { horizontal-stretch: 1; text: Tone.name(section.category); font-size: 20px; }
+                    Label { text: section.tools.length; font-size: 14px; vertical-alignment: center; }
+                }
+                ToolGrid { tools: section.tools; }
+            }
+        }
+        if !root.browsing && App.results.length > 0 : ToolGrid { tools: App.results; }
+        if !root.browsing && App.results.length == 0 && App.suggestions.length == 0 : EmptyState {
+            icon: Icons.search;
+            title: @tr("No tool found");
+            text: @tr("Try a format, a protocol or an algorithm, such as yaml, cidr or sha.");
+        }
+    }
+
+    // Extended floating action button
+    if !App.keyboard_open : Tap {
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 16px;
+        width: fab.preferred-width;
+        height: 56px;
+        corner: Theme.corner_large;
+        pressed_corner: 28px;
+        background: Theme.primary_container;
+        ink: Theme.on_primary_container;
+        name: @tr("Smart Paste");
+        clicked => { App.smart_paste(); }
+        fab := HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 20px;
+            spacing: 10px;
+            VerticalLayout { alignment: center; Glyph { source: Icons.content_paste_go; colorize: Theme.on_primary_container; } }
+            Heading { text: @tr("Smart Paste"); color: Theme.on_primary_container; vertical-alignment: center; }
+        }
+    }
+}

@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, Body, Card, Field, Label, Mono, Notice, SectionTitle, Segments, Tap, Theme, Tone, ToolPage, ValueRows } from "../../components/kit.slint";
+import { DataApi, NumberResult } from "../../api/data.slint";
+
+export component NumberScreen inherits ToolPage {
+    tool_id: 20;
+    property <string> input: "0x2A";
+    property <int> base_index;
+    property <int> width_index: 1;
+    property <int> bit_count: root.width_index == 0 ? 8 : root.width_index == 1 ? 16 : root.width_index == 2 ? 32 : 64;
+    property <int> base: root.base_index == 1 ? 2 : root.base_index == 2 ? 8 : root.base_index == 3 ? 10 : root.base_index == 4 ? 16 : 0;
+    property <NumberResult> result;
+    property <length> cell: (root.column_width - 28px - 7 * 6px) / 8;
+    property <length> column_width: min(root.width, 720px) - 32px;
+    function update() { root.result = DataApi.number(root.input, root.base, root.bit_count); }
+    init => { root.update(); }
+    prefill(text, mode) => {
+        root.input = text;
+        root.base_index = 0;
+        root.width_index = 3;
+        root.update();
+    }
+
+    Field {
+        label: @tr("Number");
+        placeholder: "255, 0xFF, 0b1010, -1";
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    Segments {
+        items: [@tr("Auto"), "BIN", "OCT", "DEC", "HEX"];
+        index <=> root.base_index;
+        changed => { root.update(); }
+    }
+    Segments {
+        items: ["8 bit", "16 bit", "32 bit", "64 bit"];
+        index <=> root.width_index;
+        changed => { root.update(); }
+    }
+    if root.input != "" && root.result.error != "" : Notice { text: root.result.error; }
+    if root.result.rows.length > 0 : ValueRows { rows: root.result.rows; }
+    if root.result.bits.length > 0 : SectionTitle { text: @tr("Bits"); trailing: @tr("tap to flip"); }
+    if root.result.bits.length > 0 : Card {
+        height: 28px + ceil(root.result.bits.length / 8) * 58px - 6px;
+        for on[i] in root.result.bits : Tap {
+            x: 14px + mod(i, 8) * (root.cell + 6px);
+            y: 14px + floor(i / 8) * 58px;
+            width: root.cell;
+            height: 52px;
+            corner: on ? Theme.corner_medium : self.width / 2;
+            pressed_corner: Theme.corner_small;
+            ink: Tone.of(2);
+            name: @tr("Bit {}", root.result.bits.length - 1 - i);
+            background: on ? Tone.container(2) : Theme.surface_container_highest;
+            clicked => {
+                root.input = DataApi.number_toggle_bit(root.input, root.base, root.bit_count, root.result.bits.length - 1 - i);
+                root.update();
+            }
+            Mono {
+                y: 8px;
+                width: 100%;
+                text: on ? "1" : "0";
+                font-size: 17px;
+                font-weight: 500;
+                color: on ? Tone.on_container(2) : Theme.outline;
+                horizontal-alignment: center;
+            }
+            Label {
+                y: 33px;
+                width: 100%;
+                text: root.result.bits.length - 1 - i;
+                font-size: 10px;
+                color: Theme.outline;
+                horizontal-alignment: center;
+            }
+        }
+    }
+}

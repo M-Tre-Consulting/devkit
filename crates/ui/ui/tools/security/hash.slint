@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { App, ChipRow, Editor, Field, Notice, Output, ToolPage } from "../../components/kit.slint";
+import { SecurityApi, HashResult } from "../../api/security.slint";
+
+export component HashScreen inherits ToolPage {
+    tool_id: 2;
+    property <string> input;
+    property <int> algorithm: App.hash_algorithm;
+    property <string> expected;
+    property <HashResult> result;
+    function update() {
+        root.result = root.input != "" ? SecurityApi.hash(root.input, root.algorithm) : { };
+    }
+    prefill(text, mode) => {
+        root.input = text;
+        root.update();
+    }
+
+    ChipRow {
+        items: ["MD5", "SHA-1", "SHA-256", "SHA-512", "BLAKE2b", "BLAKE3"];
+        index <=> root.algorithm;
+        changed => { root.update(); }
+    }
+    Editor {
+        label: @tr("Text");
+        placeholder: @tr("Type or paste the text to hash");
+        text <=> root.input;
+        edited => { root.update(); }
+    }
+    if root.result.error != "" : Notice { text: root.result.error; }
+    Output {
+        label: @tr("Hex");
+        text: root.result.hex;
+    }
+    Output {
+        label: "Base64";
+        text: root.result.base64;
+    }
+    Field {
+        label: @tr("Compare with an expected digest");
+        placeholder: @tr("Paste a hex or Base64 checksum");
+        text <=> root.expected;
+    }
+    if root.expected != "" && root.result.hex != "" : Notice {
+        property <bool> same: root.expected.to-lowercase() == root.result.hex || root.expected == root.result.base64;
+        kind: self.same ? 1 : 0;
+        text: self.same ? @tr("The digests match.") : @tr("The digests are different.");
+    }
+}

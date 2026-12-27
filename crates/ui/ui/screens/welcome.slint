@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Theme, Tone, Icons, App, Body, Button, Glyph, Heading } from "../components/kit.slint";
+import { ToolIcon } from "../components/tool_card.slint";
+
+component Point inherits HorizontalLayout {
+    in property <image> icon;
+    in property <int> tone;
+    in property <string> title;
+    in property <string> text;
+    spacing: 16px;
+    VerticalLayout {
+        alignment: center;
+        Image {
+            width: 52px;
+            height: 52px;
+            source: Tone.shape(root.tone);
+            colorize: Tone.container(root.tone);
+            Glyph { source: root.icon; colorize: Tone.on_container(root.tone); }
+        }
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: 2px;
+        Heading { text: root.title; }
+        Body { text: root.text; color: Theme.on_surface_variant; wrap: word-wrap; }
+    }
+}
+
+export component WelcomeScreen inherits Rectangle {
+    background: Theme.page;
+    TouchArea { }
+    VerticalLayout {
+        width: min(parent.width, 480px);
+        padding: 24px;
+        padding-top: App.inset_top + 24px;
+        padding-bottom: App.inset_bottom + 24px;
+        alignment: space-between;
+
+        VerticalLayout {
+            spacing: 26px;
+            padding-top: root.height > 700px ? 40px : 8px;
+            Rectangle {
+                height: 168px;
+                ToolIcon { x: 0px; y: 14px; size: 124px; tool: 18; category: 0; }
+                ToolIcon { x: 112px; y: 0px; size: 72px; tool: 6; category: 3; }
+                ToolIcon { x: 128px; y: 78px; size: 90px; tool: 7; category: 2; }
+                ToolIcon { x: 200px; y: 4px; size: 84px; tool: 12; category: 4; }
+                ToolIcon { x: 228px; y: 92px; size: 72px; tool: 21; category: 1; }
+            }
+            Text {
+                text: @tr("Your developer toolbox, in your pocket.");
+                color: Theme.on_surface;
+                font-family: Theme.font;
+                font-size: 36px;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+            VerticalLayout {
+                spacing: 20px;
+                Point { tone: 0; icon: Icons.content_paste_go; title: @tr("Paste anything"); text: @tr("Smart Paste recognizes tokens, links, JSON, colors and more, then opens the right tool."); }
+                Point { tone: 2; icon: Icons.build; title: @tr("26 tools, instant results"); text: @tr("Most tools update as you type."); }
+                Point { tone: 1; icon: Icons.shield; title: @tr("Private by design"); text: @tr("No accounts or tracking. Your text stays on this device unless you send it."); }
+            }
+        }
+        Button { text: @tr("Get started"); clicked => { App.finish_welcome(); } }
+    }
+}

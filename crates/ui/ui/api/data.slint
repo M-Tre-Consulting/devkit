@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Row, RowsResult, TextResult } from "common.slint";
+
+export struct GzipResult {
+    text: string,
+    original: string,
+    processed: string,
+    change: string,
+    error: string,
+}
+
+export struct NumberResult {
+    rows: [Row],
+    bits: [bool],
+    error: string,
+}
+
+export struct UrlResult {
+    rows: [Row],
+    params: [Row],
+    cleaned: string,
+    error: string,
+}
+
+/// Implemented in src/handlers/data.rs.
+export global DataApi {
+    callback base64(string, bool, bool, bool) -> TextResult; // text, encode, URL-safe, padding
+    callback json_yaml(string, bool, int) -> TextResult; // text, to YAML, indent
+    callback gzip(string, bool) -> GzipResult; // text, compress
+    callback format(string, int, int) -> TextResult; // text, language, indent
+    callback encode(string, int, bool) -> TextResult; // text, encoding, encode
+    callback number(string, int, int) -> NumberResult; // text, base (0 = auto), width
+    callback number_toggle_bit(string, int, int, int) -> string;
+    callback url(string) -> UrlResult;
+}

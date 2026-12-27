@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { RowsResult, Row } from "common.slint";
+
+export struct HttpResult {
+    status: int,
+    status_text: string,
+    latency_ms: int,
+    ttfb_ms: int,
+    size: string,
+    headers: string,
+    body: string,
+    final_url: string,
+    content_type: string,
+    truncated: bool,
+    error: string,
+}
+
+export struct HttpRequest {
+    method: int,
+    url: string,
+    headers: string,
+    body: string,
+    error: string,
+}
+
+export struct PortItem {
+    port: int,
+    is_open: bool,
+    service: string,
+    detail: string,
+    latency_ms: int,
+    speaks_tls: bool,
+    speaks_http: bool,
+}
+
+export struct HostItem {
+    ip: string,
+    latency_ms: int,
+    open_ports: string,
+    is_self: bool,
+    is_gateway: bool,
+}
+
+export struct LanResult {
+    open_count: int,
+    total_count: int,
+    ports: [PortItem],
+    open_ports: [PortItem],
+    hosts: [HostItem],
+    hosts_probed: int,
+    error: string,
+}
+
+export struct TlsCert {
+    name: string,
+    is_ca: bool,
+    days_left: int,
+    rows: [Row],
+}
+
+export struct TlsResult {
+    host: string,
+    trusted: bool,
+    hostname_matches: bool,
+    verify_error: string,
+    rows: [Row],
+    chain: [TlsCert],
+    error: string,
+}
+
+export struct DnsRecord {
+    kind: string,
+    name: string,
+    value: string,
+    ttl: string,
+}
+
+export struct DnsResult {
+    records: [DnsRecord],
+    summary: string,
+    error: string,
+}
+
+export struct ReferenceItem {
+    code: string,
+    name: string,
+    detail: string,
+}
+
+/// Implemented in src/handlers/network.rs. The `*_busy` calls answer asynchronously.
+export global NetworkApi {
+    pure callback subnet(string) -> RowsResult;
+    pure callback reference(int, string) -> [ReferenceItem];
+
+    in property <bool> http_busy;
+    in property <HttpResult> http_result;
+    callback http_send(int, string, string, string);
+    callback http_import_curl(string) -> HttpRequest;
+    callback http_export_curl(int, string, string, string) -> string;
+
+    in property <string> device_ip;
+    in property <string> gateway;
+    in property <string> network_summary;
+    in property <string> dns_server;
+    callback refresh_network();
+
+    in property <bool> lan_busy;
+    in property <string> lan_progress;
+    in property <LanResult> lan_result;
+    callback lan_scan(string, int, bool, string); // host, timeout, custom ports?, ports
+    callback lan_discover(int);
+
+    in property <bool> tls_busy;
+    in property <TlsResult> tls_result;
+    callback tls_inspect(string);
+
+    in property <bool> dns_busy;
+    in property <DnsResult> dns_result;
+    callback dns_lookup(string, int, string);
+}

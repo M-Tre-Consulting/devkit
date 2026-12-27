@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Badge, Button, Card, ChipScroller, Chip, Field, Glyph, Heading, Icons, Label, Notice, SectionTitle, Tap, Theme, ToolPage, ValueRow, ValueRows } from "../../components/kit.slint";
+import { NetworkApi } from "../../api/network.slint";
+
+export component TlsScreen inherits ToolPage {
+    tool_id: 19;
+    property <string> target: "github.com";
+    property <int> expanded: 0;
+    function inspect() {
+        if !NetworkApi.tls_busy && root.target != "" {
+            root.expanded = 0;
+            NetworkApi.tls_inspect(root.target);
+        }
+    }
+    pure function expiry_tint(days: int) -> color {
+        return days < 0 ? Theme.error : days < 21 ? Theme.warning : Theme.success;
+    }
+    prefill(text, mode) => {
+        root.target = text;
+        root.inspect();
+    }
+
+    Field {
+        label: @tr("Host, optionally with port");
+        placeholder: "example.com:443";
+        text <=> root.target;
+        accepted => { root.inspect(); }
+    }
+    ChipScroller {
+        for host in ["github.com", "expired.badssl.com", "self-signed.badssl.com"] : Chip {
+            text: host;
+            selected: host == root.target;
+            clicked => { root.target = host; }
+        }
+    }
+    Button {
+        text: NetworkApi.tls_busy ? @tr("Connecting…") : @tr("Inspect");
+        icon: Icons.verified_user;
+        busy: NetworkApi.tls_busy;
+        enabled: !NetworkApi.tls_busy && root.target != "";
+        clicked => { root.inspect(); }
+    }
+    if NetworkApi.tls_result.error != "" : Notice { text: NetworkApi.tls_result.error; }
+    if NetworkApi.tls_result.chain.length > 0 : Notice {
+        property <bool> good: NetworkApi.tls_result.trusted && NetworkApi.tls_result.hostname_matches;
+        kind: self.good ? 1 : 0;
+        text: self.good ? @tr("{} is trusted and the certificate matches.", NetworkApi.tls_result.host)
+            : !NetworkApi.tls_result.trusted ? @tr("Not trusted: {}", NetworkApi.tls_result.verify_error)
+            : @tr("The certificate is not valid for {}.", NetworkApi.tls_result.host);
+    }
+    if NetworkApi.tls_result.rows.length > 0 : ValueRows { rows: NetworkApi.tls_result.rows; }
+    if NetworkApi.tls_result.chain.length > 0 : SectionTitle { text: @tr("Certificate chain"); trailing: NetworkApi.tls_result.chain.length; }
+    for cert[i] in NetworkApi.tls_result.chain : Card {
+        VerticalLayout {
+            Tap {
+                corner: Theme.corner_large_increased;
+                name: cert.name;
+                clicked => { root.expanded = root.expanded == i ? -1 : i; }
+                HorizontalLayout {
+                    padding: 14px;
+                    padding-left: 16px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 6px;
+                        Heading { text: cert.name; overflow: elide; }
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 6px;
+                            Badge {
+                                text: cert.days_left < 0 ? @tr("expired {} days ago", -cert.days_left) : @tr("{} days left", cert.days_left);
+                                tint: root.expiry_tint(cert.days_left);
+                            }
+                            if cert.is_ca : Badge { text: "CA"; }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Glyph { source: root.expanded == i ? Icons.expand_less : Icons.expand_more; }
+                    }
+                }
+            }
+            if root.expanded == i : VerticalLayout {
+                padding-bottom: 6px;
+                for row in cert.rows : ValueRow { label: row.label; value: row.value; }
+            }
+        }
+    }
+}
