@@ -47,7 +47,7 @@ component Choice inherits Rectangle {
 
 export component SettingsScreen inherits PageScroll {
     top_space: App.inset_top + 18px;
-    bottom_space: 32px;
+    bottom_space: max(32px, App.nav_space);
     spacing: 8px;
     ScreenTitle { text: @tr("Settings"); }
 
@@ -62,18 +62,25 @@ export component SettingsScreen inherits PageScroll {
             }
         }
         ToggleRow {
-            last: !Theme.has_dynamic; text: @tr("Pure black");
+            text: @tr("Pure black");
             detail: @tr("Dark theme with black surfaces, for OLED screens");
             icon: Icons.contrast;
             checked: Theme.pure_black;
             toggled(on) => { App.set_pure_black(on); }
         }
         if Theme.has_dynamic : ToggleRow {
-            last: true; text: @tr("Wallpaper colors");
+            text: @tr("Wallpaper colors");
             detail: @tr("Use the accent colors of your system theme");
             icon: Icons.palette;
             checked: Theme.dynamic;
             toggled(on) => { App.set_dynamic_color(on); }
+        }
+        ToggleRow {
+            last: true; text: @tr("Pill navigation");
+            detail: @tr("A floating pill instead of the bottom bar");
+            icon: Icons.nav_pill;
+            checked: App.nav_pill;
+            toggled(on) => { App.nav_pill = on; App.set_nav_pill(on); }
         }
     }
 

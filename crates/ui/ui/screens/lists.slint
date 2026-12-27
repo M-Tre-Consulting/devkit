@@ -42,7 +42,7 @@ component ToolListScreen inherits PageScroll {
     in property <string> empty_text;
     callback clear();
     top_space: App.inset_top + 18px;
-    bottom_space: 32px;
+    bottom_space: max(32px, App.nav_space);
     ScreenTitle {
         text: root.title;
         action: root.tools.length > 0 ? @tr("Clear") : "";

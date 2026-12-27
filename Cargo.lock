@@ -1128,7 +1128,7 @@ dependencies = [
 
 [[package]]
 name = "devkit"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "devkit-core",
  "devkit-platform",
@@ -1138,7 +1138,7 @@ dependencies = [
 
 [[package]]
 name = "devkit-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.23.1",
  "blake2",
@@ -1169,14 +1169,14 @@ dependencies = [
 
 [[package]]
 name = "devkit-platform"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "jni 0.21.1",
 ]
 
 [[package]]
 name = "devkit-ui"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "slint",
  "slint-build",

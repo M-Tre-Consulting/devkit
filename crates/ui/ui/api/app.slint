@@ -88,8 +88,12 @@ export global App {
     in-out property <int> graphics_backend: 0;
     in property <string> active_renderer;
     in-out property <bool> peak_refresh;
+    in-out property <bool> nav_pill; // floating navigation instead of the full-width bar
+    /// Space that scrolling pages leave free for the floating navigation.
+    out property <length> nav_space: root.nav_pill ? 96px + root.inset_bottom : 0px;
     callback set_theme_mode(int);
     callback set_pure_black(bool);
+    callback set_nav_pill(bool);
     callback set_dynamic_color(bool);
     callback set_hash_algorithm(int);
     callback set_uuid_version(int);

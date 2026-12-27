@@ -2,6 +2,7 @@
 // Copyright 2026 M-Tre Consulting
 
 import { Motion, Theme, Icons, App, Body, Glyph, Label } from "components/kit.slint";
+import { NavPill } from "components/nav_pill.slint";
 import { HomeScreen } from "screens/home.slint";
 import { RecentScreen, FavoritesScreen } from "screens/lists.slint";
 import { SettingsScreen } from "screens/settings.slint";
@@ -215,7 +216,7 @@ export component AppWindow inherits Window {
                 x: 0px;
                 y: 0px;
                 width: 100%;
-                height: parent.height - (App.keyboard_open ? 0px : nav.height);
+                height: parent.height - (App.keyboard_open || App.nav_pill ? 0px : 64px + App.inset_bottom);
                 if App.tab == 0 : Tab { HomeScreen { } }
                 if App.tab == 1 : Tab { RecentScreen { } }
                 if App.tab == 2 : Tab { FavoritesScreen { } }
@@ -225,8 +226,12 @@ export component AppWindow inherits Window {
             // Keeps the status bar readable while content scrolls below it.
             Rectangle { x: 0px; y: 0px; width: 100%; height: App.inset_top; background: Theme.page; }
 
-            nav := NavBar {
-                visible: !App.keyboard_open;
+            if App.nav_pill && !App.keyboard_open : NavPill {
+                x: 0px;
+                y: parent.height - self.height - 16px - App.inset_bottom;
+                width: 100%;
+            }
+            if !App.nav_pill && !App.keyboard_open : NavBar {
                 x: 0px;
                 y: parent.height - self.height;
                 width: 100%;
@@ -264,7 +269,7 @@ export component AppWindow inherits Window {
         animate raise { duration: Motion.fast_spatial; easing: Motion.fast_spatial_spring; }
         init => { self.raise = 24px; }
         x: 16px;
-        y: root.height - self.height - self.raise + 8px - (App.tool_open || App.about_open ? App.inset_bottom : 64px + App.inset_bottom);
+        y: root.height - self.height - self.raise + 8px - (App.tool_open || App.about_open ? App.inset_bottom : App.nav_pill ? 80px + App.inset_bottom : 64px + App.inset_bottom);
         width: min(message.preferred-width + 32px, root.width - 32px);
         height: max(48px, message.preferred-height + 28px);
         border-radius: Theme.corner_extra_small;

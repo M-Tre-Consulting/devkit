@@ -327,6 +327,10 @@ fn bind_settings(app: &App<'_>, shell: &Rc<Shell>) {
         storage::save_dynamic_color(on);
         s.with_ui(|ui, _| load_theme(ui));
     });
+    app.on_set_nav_pill(|on| {
+        platform::haptic_tap();
+        storage::save_nav_pill(on);
+    });
     app.on_set_hash_algorithm(storage::save_default_hash_algorithm);
     app.on_set_uuid_version(storage::save_default_uuid_version);
     app.on_set_timestamp_format(storage::save_default_timestamp_format);
@@ -367,6 +371,7 @@ fn load_settings(ui: &AppWindow) {
     app.set_uuid_version(storage::load_default_uuid_version());
     app.set_timestamp_format(storage::load_default_timestamp_format());
     app.set_graphics_backend(storage::load_graphics_backend());
+    app.set_nav_pill(storage::load_nav_pill());
     app.set_peak_refresh(storage::load_high_refresh_rate());
     app.set_active_renderer(if cfg!(target_os = "android") {
         platform::resolve_graphics_api(storage::load_graphics_backend()).label().into()

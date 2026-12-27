@@ -130,7 +130,7 @@ cargo test --workspace            # all tests
 Releases are built and uploaded from a developer machine:
 
 ```bash
-scripts/release.sh v0.4.0
+scripts/release.sh v0.4.1
 ```
 
 ## Code structure

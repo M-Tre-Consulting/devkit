@@ -55,7 +55,7 @@ export component HomeScreen inherits Rectangle {
     PageScroll {
         content_limit: 1100px;
         top_space: App.inset_top + 20px;
-        bottom_space: 104px;
+        bottom_space: App.nav_pill ? App.nav_space : 104px;
 
         HorizontalLayout {
             padding-left: 4px;
@@ -158,8 +158,8 @@ export component HomeScreen inherits Rectangle {
         }
     }
 
-    // Extended floating action button
-    if !App.keyboard_open : Tap {
+    // Extended floating action button. The floating navigation brings its own.
+    if !App.keyboard_open && !App.nav_pill : Tap {
         x: parent.width - self.width - 16px;
         y: parent.height - self.height - 16px;
         width: fab.preferred-width;

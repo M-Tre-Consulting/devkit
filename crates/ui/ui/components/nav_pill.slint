@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 M-Tre Consulting
+
+import { Motion, Theme } from "../theme/theme.slint";
+import { Icons } from "../theme/icons.slint";
+import { App } from "../api/app.slint";
+import { Glyph, Heading, Tap } from "basics.slint";
+
+component PillItem inherits TouchArea {
+    in property <image> icon;
+    in property <string> text;
+    in property <bool> selected;
+    in property <bool> labelled;
+    /// How much wider the item gets for its label.
+    out property <length> extra: label.preferred-width + 12px;
+    property <color> content: root.selected ? Theme.on_surface : Theme.on_primary_container;
+    animate x { duration: Motion.default_spatial; easing: Motion.default_spatial_spring; }
+    y: 0px;
+    height: 64px;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+
+    Rectangle {
+        x: 0px;
+        y: 8px;
+        height: 48px;
+        border-radius: 24px;
+        background: root.content.with-alpha(root.pressed ? 10% : root.has-hover ? 8% : 0%);
+    }
+    Glyph { x: 12px; source: root.icon; colorize: root.content; }
+    label := Heading {
+        x: 44px;
+        text: root.text;
+        font-size: 14px;
+        color: root.content.with-alpha(root.selected && root.labelled ? 100% : 0%);
+        animate color { duration: Motion.default_effects; easing: Motion.effects_spring; }
+    }
+}
+
+/// Navigation as a Material 3 Expressive floating toolbar, in its vibrant colours. The selected
+/// destination shows its label. Only positions and two leaf rectangles are animated.
+export component NavPill inherits Rectangle {
+    property <bool> labels: root.width >= 350px; // room for a label next to the button
+    property <length> extra: !root.labels ? 0px
+        : App.tab == 0 ? home.extra : App.tab == 1 ? recent.extra : App.tab == 2 ? favorites.extra : settings.extra;
+    property <length> pill_width: 220px + root.extra; // 4 items of 48, 3 gaps of 4, 8 at each end
+    property <bool> with_button: App.tab == 0;
+    height: 64px;
+
+    // Stops touches between the items from reaching the page.
+    TouchArea { x: pill.x; width: pill.width; }
+
+    pill := Rectangle {
+        x: (root.width - root.pill_width - (root.with_button ? 64px : 0px)) / 2;
+        width: root.pill_width;
+        height: 64px;
+        border-radius: 32px;
+        background: Theme.primary_container;
+        animate x, width { duration: Motion.default_spatial; easing: Motion.default_spatial_spring; }
+
+        Rectangle {
+            x: 8px + App.tab * 52px;
+            y: 8px;
+            width: 48px + root.extra;
+            height: 48px;
+            border-radius: 24px;
+            background: Theme.page;
+            animate x, width { duration: Motion.default_spatial; easing: Motion.default_spatial_spring; }
+        }
+        home := PillItem {
+            labelled: root.labels;
+            x: 8px;
+            width: 48px + (self.selected ? root.extra : 0px);
+            icon: Icons.home;
+            text: @tr("Home");
+            selected: App.tab == 0;
+            clicked => { App.switch_tab(0); }
+        }
+        recent := PillItem {
+            labelled: root.labels;
+            x: 60px + (App.tab < 1 ? root.extra : 0px);
+            width: 48px + (self.selected ? root.extra : 0px);
+            icon: Icons.history;
+            text: @tr("Recent");
+            selected: App.tab == 1;
+            clicked => { App.switch_tab(1); }
+        }
+        favorites := PillItem {
+            labelled: root.labels;
+            x: 112px + (App.tab < 2 ? root.extra : 0px);
+            width: 48px + (self.selected ? root.extra : 0px);
+            icon: Icons.star;
+            text: @tr("Favorites");
+            selected: App.tab == 2;
+            clicked => { App.switch_tab(2); }
+        }
+        settings := PillItem {
+            labelled: root.labels;
+            x: 164px + (App.tab < 3 ? root.extra : 0px);
+            width: 48px + (self.selected ? root.extra : 0px);
+            icon: Icons.settings;
+            text: @tr("Settings");
+            selected: App.tab == 3;
+            clicked => { App.switch_tab(3); }
+        }
+    }
+
+    if root.with_button : Tap {
+        x: pill.x + pill.width + 8px;
+        y: 4px;
+        width: 56px;
+        height: 56px;
+        corner: Theme.corner_large;
+        pressed_corner: 28px;
+        background: Theme.tertiary_container;
+        ink: Theme.on_tertiary_container;
+        name: @tr("Smart Paste");
+        clicked => { App.smart_paste(); }
+        Glyph { source: Icons.content_paste_go; colorize: Theme.on_tertiary_container; }
+    }
+}
