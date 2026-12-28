@@ -91,7 +91,7 @@ Slint draws the whole window for each frame while something moves, so the interf
 
 - Transitions move opaque surfaces. No container fades, no rounded clipping, no shadows; those need offscreen layers, which are expensive on Mali and PowerVR GPUs.
 - Only the visible screen is drawn, and only the open tool is loaded.
-- Scrolling uses Slint's native physics, advanced by the display's vsync.
+- Scrolling uses Android's own fling curve, from Slint, advanced by the display's vsync. A small change to Slint makes rows that scroll sideways inside a page easy to catch; see [`vendor`](vendor/README.md).
 - Disk writes wait until a transition has finished.
 - The renderer is chosen per device: Vulkan on Qualcomm Adreno, OpenGL ES elsewhere. You can override it in Settings.
 
@@ -103,7 +103,7 @@ Signed APKs and app bundles are on the [releases page](https://github.com/M-Tre-
 
 ## Build
 
-You need stable Rust, the Android SDK (platform 35 and build-tools), an NDK (r26 or later), JDK 17 or later, and:
+You need stable Rust, the Android SDK (platform 35 and build-tools), an NDK (r29 or later), JDK 17 or later, and:
 
 ```bash
 rustup target add aarch64-linux-android
@@ -136,7 +136,7 @@ cargo test --workspace            # all tests
 Releases are built and uploaded from a developer machine:
 
 ```bash
-scripts/release.sh v0.4.2
+scripts/release.sh v0.4.3
 ```
 
 ## Code structure
@@ -163,6 +163,7 @@ crates/
 │       └── tools/{network,security,data,text,design}/
 └── platform/             Android services through JNI, with desktop stand-ins
 lang/                     Translations, one .po file per language
+vendor/                   Slint's runtime with a small patch for nested scrolling
 res/                      Android resources: launcher icon, shortcut icons, app name
 src/                      The app: connects the crates
 ├── shell.rs                  Navigation, search, Smart Paste, settings
@@ -195,6 +196,6 @@ src/                      The app: connects the crates
 
 ## License
 
-DevKit is licensed under the [Apache License 2.0](LICENSE). It uses the [Slint UI framework](https://slint.dev) under the Slint Royalty-free Desktop, Mobile, and Web Applications License. [NOTICE](NOTICE) lists all third-party components.
+DevKit is licensed under the [Apache License 2.0](LICENSE). It uses the [Slint UI framework](https://slint.dev) under the Slint Royalty-free Desktop, Mobile, and Web Applications License. [NOTICE](NOTICE) lists all third-party components. The patched Slint source in [`vendor`](vendor/README.md) is not under the Apache License; it keeps Slint's own licenses.
 
 Material Design and Google Sans are trademarks of Google LLC. DevKit is not affiliated with Google.

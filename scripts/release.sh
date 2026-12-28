@@ -31,6 +31,13 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
 [ -x "$APKSIGNER" ] || fail "apksigner not found in $ANDROID_HOME/build-tools"
 
+# Slint's Skia needs the C++ runtime of NDK 29 or later. With an older one the app builds, but
+# crashes when it starts.
+export ANDROID_NDK_ROOT="${ANDROID_NDK_ROOT:-$(find "$ANDROID_HOME/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)}"
+export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"
+NDK_VERSION="$(sed -n 's/^Pkg.Revision *= *//p' "$ANDROID_NDK_ROOT/source.properties")"
+[ "${NDK_VERSION%%.*}" -ge 29 ] || fail "NDK 29 or later is needed, not $NDK_VERSION"
+
 if [ -z "${DRY_RUN:-}" ]; then
     [ -z "$(git status --porcelain)" ] || fail "commit your changes first"
     # The tag triggers .github/workflows/release.yml unless the tagged commit says otherwise.

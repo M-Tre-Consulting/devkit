@@ -10,6 +10,8 @@ This product uses the Slint UI framework (https://slint.dev),
 which is used under the Slint Royalty-free Desktop, Mobile,
 and Web Applications License.
 Copyright (c) SixtyFPS GmbH.
+It contains a modified version of i-slint-core, see vendor/README.md. As source
+code, that folder is available under the GNU General Public License, version 3.
 
 This product includes fonts, licensed under the SIL Open Font License 1.1
 (see crates/ui/ui/fonts/):

@@ -65,6 +65,7 @@ export component Field inherits Rectangle {
                 }
 
                 input := TextInput {
+                    accessible-role: none; // The enclosing element has it.
                     width: 100%;
                     height: 100%;
                     text <=> root.text;
@@ -193,6 +194,7 @@ export component Editor inherits Rectangle {
                 }
 
                 input := TextInput {
+                    accessible-role: none; // The enclosing element has it.
                     width: 100%;
                     height: 100%;
                     text <=> root.text;
@@ -472,17 +474,21 @@ export component SliderRow inherits Rectangle {
             accessible-value-minimum: root.minimum;
             accessible-value-maximum: root.maximum;
 
-            function update() {
-                let v = round(root.minimum + clamp((self.mouse-x - 8px) / (self.width - 16px), 0, 1) * (root.maximum - root.minimum));
+            function update(x: length) {
+                let v = round(root.minimum + clamp((x - 8px) / (self.width - 16px), 0, 1) * (root.maximum - root.minimum));
                 if v != root.value {
                     root.value = v;
                     root.changed(v);
                 }
             }
-            pointer-event(e) => {
-                if e.kind == PointerEventKind.down { self.update(); }
+            clicked => { self.update(self.mouse-x); }
+
+            // Not `moved`: the page would take over when the finger drifts up or down.
+            SwipeGestureHandler {
+                handle-swipe-left: true;
+                handle-swipe-right: true;
+                moved => { if self.swiping { track.update(self.current-position.x); } }
             }
-            moved => { self.update(); }
 
             Rectangle {
                 x: 0px;

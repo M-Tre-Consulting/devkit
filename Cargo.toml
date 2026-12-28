@@ -1,8 +1,13 @@
 [workspace]
 members = ["crates/*"]
+exclude = ["vendor"]
+
+# Slint with better nested scrolling. See vendor/README.md.
+[patch.crates-io]
+i-slint-core = { path = "vendor/i-slint-core" }
 
 [workspace.package]
-version = "0.4.2"
+version = "0.4.3"
 edition = "2021"
 license = "Apache-2.0"
 
@@ -21,10 +26,10 @@ crate-type = ["lib", "cdylib"]
 devkit-core = { path = "crates/core" }
 devkit-platform = { path = "crates/platform" }
 devkit-ui = { path = "crates/ui" }
-slint = "1.18"
+slint = "1.19"
 
 [target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "1.18", features = ["backend-android-activity-06", "renderer-skia-vulkan", "renderer-skia-opengl"] }
+slint = { version = "1.19", features = ["backend-android-activity-06", "renderer-skia-vulkan", "renderer-skia-opengl"] }
 
 # Shipping builds: whole-program optimisation. Panics must keep unwinding, because the
 # network tools isolate failures with `catch_unwind`.

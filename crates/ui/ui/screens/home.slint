@@ -30,6 +30,7 @@ component SearchBar inherits Rectangle {
         height: 100%;
         clip: true;
         input := TextInput {
+            accessible-role: none; // The enclosing element has it.
             property <length> scroll: 0px;
             x: -self.scroll;
             width: max(view.width, self.preferred-width + 2px);

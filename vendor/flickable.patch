@@ -1,0 +1,139 @@
+--- a/items/flickable.rs
++++ b/items/flickable.rs
+@@ -69,6 +69,9 @@
+ const WHEEL_SCROLL_DURATION: Duration = Duration::from_millis(180);
+ #[cfg(not(any(target_os = "ios", target_os = "linux", target_os = "none", target_os = "macos")))]
+ const VELOCITY_TRACKER_SAMPLES: usize = 20;
++/// DevKit patch: content that moves faster than this, in logical pixels per second, is stopped by a
++/// touch, which then doesn't reach the items below.
++const MOVING_VELOCITY: f32 = 10.;
+ /// How long a pause between two tracked move samples is still considered part of the same
+ /// flick
+ const MOMENTUM_RETAIN_TIMEOUT: Duration = Duration::from_millis(100);
+@@ -557,6 +560,12 @@
+     retained_velocity: Velocity,
+ 
+     pending_flicked: bool,
++
++    // DevKit patch: arbitration between nested Flickables that scroll in different directions.
++    /// The current press is over a nested Flickable that scrolls in the other direction.
++    over_cross_flickable: bool,
++    /// The current gesture belongs to that nested Flickable until the next press.
++    yielded: bool,
+ }
+ 
+ impl FlickableDataInner {
+@@ -1265,14 +1274,25 @@
+                 inner.pressed_mouse_state = Some((crate::animations::current_tick(), *position));
+                 inner.track_press(event_time.unwrap_or_else(crate::animations::current_tick));
+                 inner.capture_momentum();
++                // DevKit patch: like on Android, touching moving content only stops it.
++                let stops_fling = event.is_from_touch()
++                    && (inner.retained_velocity.x.abs() > MOVING_VELOCITY
++                        || inner.retained_velocity.y.abs() > MOVING_VELOCITY);
++                inner.yielded = false;
++                inner.over_cross_flickable =
++                    event.is_from_touch() && Self::is_over_cross_flickable(flick, flick_rc, *position);
+                 inner.running_animation = None;
+                 let content_x = (Flickable::FIELD_OFFSETS.content_x()).apply_pin(flick);
+                 content_x.remove_binding(); // Stop animation by removing the binding
+                 let content_y = (Flickable::FIELD_OFFSETS.content_y()).apply_pin(flick);
+                 content_y.remove_binding(); // Stop animation by removing the binding
+ 
+-                if inner.capture_events.is_some() {
++                if inner.capture_events.is_some() || stops_fling {
+                     InputEventFilterResult::Intercept
++                } else if inner.over_cross_flickable {
++                    // DevKit patch: the nested Flickable delays the press for its own children.
++                    // It has to see the press now, or it misses quick swipes.
++                    InputEventFilterResult::ForwardAndInterceptGrab
+                 } else {
+                     InputEventFilterResult::DelayForwarding(FORWARD_DELAY.as_millis() as _)
+                 }
+@@ -1287,6 +1307,22 @@
+                 }
+             }
+             MouseEvent::Moved { position, .. } => {
++                // DevKit patch: the direction of the first movement past the threshold decides
++                // which of the two Flickables gets the whole gesture.
++                if inner.over_cross_flickable
++                    && !inner.yielded
++                    && inner.capture_events.is_none()
++                    && let Some((_, pressed_position)) = inner.pressed_mouse_state
++                {
++                    let delta = *position - pressed_position;
++                    let (dx, dy) = (abs(delta.x_length()), abs(delta.y_length()));
++                    let (main, cross) =
++                        if Self::pan_axes(flick, flick_rc).0 { (dx, dy) } else { (dy, dx) };
++                    inner.yielded = cross > DISTANCE_THRESHOLD && cross >= main;
++                }
++                if inner.yielded {
++                    return InputEventFilterResult::ForwardAndInterceptGrab;
++                }
+                 let do_intercept = inner.capture_events.is_some()
+                     || inner.pressed_mouse_state.is_some_and(
+                         |(pressed_time, pressed_mouse_position)| {
+@@ -1393,6 +1429,44 @@
+     /// Used to decide whether a press that no descendant claimed is worth grabbing,
+     /// mirroring the direction check wheel events already get in `handle_mouse_filter`.
+     fn can_pan(flick: Pin<&Flickable>, flick_rc: &ItemRc) -> bool {
++        let (can_pan_x, can_pan_y) = Self::pan_axes(flick, flick_rc);
++        can_pan_x || can_pan_y
++    }
++
++    /// DevKit patch: whether `position` is over a visible Flickable inside of this one that
++    /// scrolls only in the direction in which this one doesn't.
++    fn is_over_cross_flickable(
++        flick: Pin<&Flickable>,
++        flick_rc: &ItemRc,
++        position: LogicalPoint,
++    ) -> bool {
++        let (pan_x, pan_y) = Self::pan_axes(flick, flick_rc);
++        if pan_x == pan_y {
++            return false;
++        }
++        let position = flick_rc.map_to_window(flick_rc.geometry().origin + position.to_vector());
++        flick_rc
++            .visit_descendants(|item| {
++                let is_cross = item.downcast::<Flickable>().is_some_and(|nested| {
++                    let nested = nested.as_pin_ref();
++                    let geometry = item.geometry();
++                    nested.interactive()
++                        && Self::pan_axes(nested, item) == (pan_y, pan_x)
++                        && LogicalRect::new(item.map_to_window(geometry.origin), geometry.size)
++                            .contains(position)
++                        && item.is_visible()
++                });
++                if is_cross {
++                    core::ops::ControlFlow::Break(())
++                } else {
++                    core::ops::ControlFlow::Continue(())
++                }
++            })
++            .is_some()
++    }
++
++    /// The directions, x and y, in which the content can move.
++    fn pan_axes(flick: Pin<&Flickable>, flick_rc: &ItemRc) -> (bool, bool) {
+         let flickable_geometry = Flickable::geometry_without_virtual_keyboard(flick_rc);
+         let flickable_width = flickable_geometry.width_length();
+         let flickable_height = flickable_geometry.height_length();
+@@ -1403,7 +1477,7 @@
+         let can_pan_x = content_width > flickable_width || flick.content_x() != zero;
+         let can_pan_y = content_height > flickable_height || flick.content_y() != zero;
+ 
+-        can_pan_x || can_pan_y
++        (can_pan_x, can_pan_y)
+     }
+ 
+     fn handle_mouse(
+@@ -1467,7 +1541,8 @@
+                     );
+ 
+                     if is_capturing
+-                        || self.should_capture_mouse_direction(mouse_delta, flick, flick_rc)
++                        || (!inner.yielded
++                            && self.should_capture_mouse_direction(mouse_delta, flick, flick_rc))
+                     {
+                         // The drag event is meant to move the content, set it to the new position
+                         // and start capturing mouse events.

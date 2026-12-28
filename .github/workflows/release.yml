@@ -118,13 +118,15 @@ jobs:
           sdkmanager --install "platforms;android-36" "platforms;android-35" "platforms;android-30" "build-tools;35.0.0"
 
           # Detect or install Android NDK
-          if [ -d "$ANDROID_ROOT/ndk" ] && [ -n "$(ls -A "$ANDROID_ROOT/ndk" 2>/dev/null)" ]; then
-            NDK_DIR=$(find "$ANDROID_ROOT/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)
+          # Older ones build, but the app crashes when it starts: Slint's Skia needs the C++ runtime of NDK 29.
+          NDK_DIR=$(find "$ANDROID_ROOT/ndk" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -n 1)
+          NDK_MAJOR=$(basename "${NDK_DIR:-0}" | cut -d. -f1)
+          if [ "$NDK_MAJOR" -ge 29 ]; then
             echo "Found pre-installed NDK at: $NDK_DIR"
           else
             echo "Installing NDK via sdkmanager..."
-            sdkmanager --install "ndk;27.2.12479018"
-            NDK_DIR="$ANDROID_ROOT/ndk/27.2.12479018"
+            sdkmanager --install "ndk;30.0.16248370"
+            NDK_DIR="$ANDROID_ROOT/ndk/30.0.16248370"
           fi
 
           # Add build-tools to PATH for apksigner, aapt2, and zipalign
